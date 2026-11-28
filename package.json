@@ -1,0 +1,15 @@
+{
+  "name": "hot-seat",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Voice-driven hot-potato trivia party game. One device, everyone answers out loud.",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "node build.mjs",
+    "e2e": "node test/e2e.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}

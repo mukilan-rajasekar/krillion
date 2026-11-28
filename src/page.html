@@ -1,0 +1,112 @@
+<div id="app">
+
+  <section class="screen" id="setup">
+    <h1>Hot Seat</h1>
+    <p class="how">One phone in the middle of the table. On your turn, say an answer out loud before the clock runs out, and the clock passes to the next player. Answers nobody thinks of win lives back.</p>
+
+    <h2>Who's playing <span class="note">in the order you're sitting</span></h2>
+    <ol id="players" class="players"></ol>
+    <button type="button" id="addPlayer" class="link">+ Add a player</button>
+
+    <div class="row-head">
+      <h2>Questions <span class="note" id="catCount"></span></h2>
+      <span><button type="button" class="link" id="catsAll">All</button> <button type="button" class="link" id="catsNone">None</button></span>
+    </div>
+    <div id="cats" class="checks"></div>
+
+    <details id="options">
+      <summary>Options</summary>
+      <div class="opt">
+        <span id="lblClock">Clock</span>
+        <div class="seg" role="group" aria-labelledby="lblClock" data-opt="clock">
+          <button type="button" data-val="20">20s</button><button type="button" data-val="30">30s</button><button type="button" data-val="45">45s</button>
+        </div>
+      </div>
+      <div class="opt">
+        <span id="lblLives">Lives</span>
+        <div class="seg" role="group" aria-labelledby="lblLives" data-opt="lives">
+          <button type="button" data-val="2">2</button><button type="button" data-val="3">3</button><button type="button" data-val="5">5</button>
+        </div>
+      </div>
+      <div class="opt">
+        <span id="lblSound">Sounds</span>
+        <div class="seg" role="group" aria-labelledby="lblSound" data-opt="sound">
+          <button type="button" data-val="false">Off</button><button type="button" data-val="true">On</button>
+        </div>
+      </div>
+      <div class="opt">
+        <span id="lblMode">Listening</span>
+        <div class="seg" role="group" aria-labelledby="lblMode" data-opt="continuous">
+          <button type="button" data-val="true">Always on</button><button type="button" data-val="false">Phrase by phrase</button>
+        </div>
+      </div>
+      <p class="small">If the mic keeps cutting out, switch the listening setting. On iPhone, sounds can interrupt the mic, so they start off.</p>
+    </details>
+
+    <div class="startbar">
+      <button type="button" id="startBtn" class="btn fill big">Start</button>
+      <p class="small" id="supportNote"></p>
+    </div>
+  </section>
+
+  <section class="screen" id="play" hidden>
+    <div class="top">
+      <span id="roundLabel">Round 1</span>
+      <button type="button" id="pauseBtn" class="link">Pause</button>
+    </div>
+
+    <h2 id="prompt" class="prompt">Breakfast food</h2>
+
+    <div class="clock" id="clock">
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <output id="secs" aria-label="Seconds left">30</output>
+    </div>
+
+    <div class="seat">
+      <div id="who" class="who">Player</div>
+      <div id="whoLives" class="lives big"></div>
+      <div id="toast" class="toast" role="status" hidden></div>
+      <div id="live" class="live" aria-hidden="true"></div>
+    </div>
+
+    <p id="used" class="used"></p>
+    <ul id="roster" class="roster"></ul>
+
+    <form id="typeForm" class="typeform" hidden autocomplete="off">
+      <label class="sr" for="typeInput">Type the answer</label>
+      <input id="typeInput" type="text" placeholder="Type the answer" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <button type="submit" class="btn fill">Enter</button>
+      <button type="button" id="typeCancel" class="btn">Cancel</button>
+      <p id="typeNote" class="small" hidden></p>
+    </form>
+
+    <div class="hostbar">
+      <button type="button" id="undoBtn" class="btn" disabled>Undo</button>
+      <button type="button" id="typeBtn" class="btn">Type it</button>
+      <button type="button" id="micBtn" class="mic" data-state="idle"><i aria-hidden="true"></i><span id="micLabel">Mic off</span></button>
+    </div>
+  </section>
+
+  <section class="screen" id="over" hidden>
+    <p id="overLead" class="over-lead">Winner</p>
+    <h2 id="overName" class="who">Player</h2>
+    <p id="overLine" class="over-line"></p>
+    <ol id="standings" class="standings"></ol>
+    <button type="button" id="againBtn" class="btn fill big">Play again</button>
+    <button type="button" id="changeBtn" class="btn">Change players</button>
+  </section>
+
+  <div class="overlay" id="overlay" hidden></div>
+  <div class="overlay plain" id="pauseLayer" hidden>
+    <div class="card">
+      <h2 class="card-title">Paused</h2>
+      <p id="pauseNote"></p>
+      <button type="button" id="resumeBtn" class="btn fill big">Resume</button>
+      <button type="button" id="endBtn" class="btn">End game</button>
+      <details class="diag">
+        <summary>Mic details</summary>
+        <pre id="diag"></pre>
+      </details>
+    </div>
+  </div>
+</div>

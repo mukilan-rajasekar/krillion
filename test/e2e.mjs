@@ -1,0 +1,210 @@
+// Plays a whole game in a real browser with a scripted fake microphone.
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { mkdirSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const page_url = 'file://' + fileURLToPath(new URL('../docs/index.html', import.meta.url));
+const shots = process.env.SHOTS;
+if (shots) mkdirSync(shots, { recursive: true });
+
+const fakeMic = () => {
+  // Stands in for webkitSpeechRecognition. window.__say(text, final) "speaks".
+  let live = null, n = 0;
+  window.SpeechRecognition = window.webkitSpeechRecognition = class {
+    start() { live = this; this.i = 0; n++; setTimeout(() => this.onstart && this.onstart(), 10); }
+    abort() { if (live === this) live = null; }
+    stop() { this.abort(); }
+  };
+  window.__sessions = () => n;
+  window.__say = (text, final = true) => {
+    if (!live) return false;
+    const r = [{ transcript: text }]; r.isFinal = final;
+    const results = []; results[live.i] = r;
+    live.onresult({ resultIndex: live.i, results });
+    if (final) live.i++;
+    return true;
+  };
+  window.__drop = () => { const l = live; live = null; l && l.onend && l.onend(); };
+};
+
+const browser = await chromium.launch();
+const errors = [];
+
+async function open(query, viewport = { width: 390, height: 844 }) {
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.addInitScript(fakeMic);
+  await page.goto(page_url + query);
+  return page;
+}
+const snap = async (page, name) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
+const say = (page, text, final = true) => page.evaluate(([t, f]) => window.__say(t, f), [text, final]);
+const who = (page) => page.locator('#who').textContent();
+const usedCount = (page) => page.evaluate(() => { const t = document.getElementById('used').textContent.trim(); return t.startsWith('Said:') ? t.split(',').length : 0; });
+const playing = (page) => page.waitForFunction(() => document.getElementById('overlay').hidden && !document.getElementById('play').hidden);
+
+// ---------- 1. a full fast game by voice ----------
+{
+  const page = await open('?dev=fast');
+  await snap(page, '1-setup');
+  await page.fill('#p0', 'Maya');
+  await page.fill('#p1', 'Sam');
+  await page.click('#addPlayer');
+  await page.fill('#p2', 'Alexandria');
+  // only countries, so the script knows what to say
+  await page.click('#catsNone');
+  await page.click('[data-cat="countries"]');
+  await page.click('[data-cat="breakfast"]');
+  assert.equal(await page.locator('#catCount').textContent(), `1 of ${await page.locator('#cats .check').count()}`);
+  await page.click('#options summary');
+  await page.click('[data-opt="lives"] [data-val="2"]');
+  await page.click('#startBtn');
+  await page.waitForSelector('#micHeard');
+  await snap(page, '2-miccheck');
+  await say(page, 'ready');
+  await playing(page);
+  assert.equal(await who(page), 'Maya');
+  assert.equal(await page.locator('#prompt').textContent(), 'Country');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('app')).backgroundColor), 'rgb(255, 216, 77)', 'screen takes the first player\'s colour');
+  assert.equal(await page.locator('#micBtn').getAttribute('data-state'), 'listening');
+
+  // interim then final, like a real recogniser
+  await say(page, 'fran', false);
+  await say(page, 'France', false);
+  await page.waitForFunction(() => document.getElementById('who').textContent === 'Sam');
+  assert.match(await page.locator('#toast').textContent(), /Maya:.*France.*Common/);
+  await say(page, 'France', true); // late final of the same phrase must not count as Sam's
+  await page.waitForTimeout(150);
+  assert.equal(await who(page), 'Sam');
+
+  await say(page, 'France'); // Sam repeats it
+  await page.waitForFunction(() => /Already said/.test(document.getElementById('toast').textContent));
+  assert.equal(await who(page), 'Sam');
+
+  await say(page, 'chocolate cake'); // not a country
+  await page.waitForFunction(() => /Not on the list/.test(document.getElementById('toast').textContent));
+  assert.equal(await who(page), 'Sam');
+
+  await say(page, 'um kazakstan I guess'); // near miss, inside chatter
+  await page.waitForFunction(() => document.getElementById('who').textContent === 'Alexandria');
+  await say(page, 'Tuvalu'); // rarest tier: +1 heart
+  await page.waitForFunction(() => document.getElementById('who').textContent === 'Maya');
+  assert.match(await page.locator('#toast').textContent(), /Tuvalu.*Legendary.*\+1 life/);
+  await snap(page, '3-play');
+  assert.equal(await usedCount(page), 3);
+
+  // recogniser session drops: it must come back by itself
+  const before = await page.evaluate(() => window.__sessions());
+  await page.evaluate(() => window.__drop());
+  await page.waitForFunction((b) => window.__sessions() > b, before);
+  await page.waitForFunction(() => document.getElementById('micBtn').dataset.state === 'listening');
+
+  // Maya says nothing: pop
+  await page.waitForFunction(() => /Time.s up/.test(document.getElementById('overlay').textContent));
+  await snap(page, '4-pop');
+  assert.match(await page.locator('#overlay').textContent(), /Maya\s+loses a life/);
+  await playing(page);
+  assert.equal(await who(page), 'Sam', 'next player opens the new round');
+  assert.equal(await usedCount(page), 0);
+  assert.equal(await page.locator('#roundLabel').textContent(), 'Round 2');
+
+  // host tools: type it, undo
+  await page.click('#typeBtn');
+  await page.fill('#typeInput', 'brazil');
+  await page.press('#typeInput', 'Enter');
+  await page.waitForFunction(() => document.getElementById('who').textContent === 'Alexandria');
+  await page.click('#undoBtn');
+  await page.waitForSelector('#pauseLayer:not([hidden])');
+  await snap(page, '5-paused');
+  assert.match(await page.locator('#pauseNote').textContent(), /Sam/);
+  await page.click('#resumeBtn');
+  assert.equal(await who(page), 'Sam');
+  assert.equal(await usedCount(page), 0);
+
+  // let everyone time out until someone wins
+  await page.waitForSelector('#over:not([hidden])', { timeout: 60000 });
+  await snap(page, '6-over');
+  assert.equal(await page.locator('#overLead').textContent(), 'Last one standing');
+  assert.equal(await page.locator('#standings li').count(), 3);
+  await page.click('#againBtn');
+  await page.waitForSelector('#micHeard');
+  await page.close();
+}
+
+// ---------- 2. no speech support: typing mode ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.addInitScript(() => { delete window.webkitSpeechRecognition; delete window.SpeechRecognition; Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined }); Object.defineProperty(window, 'SpeechRecognition', { value: undefined }); });
+  await page.goto(page_url + '?dev=fast');
+  assert.match(await page.locator('#supportNote').textContent(), /typed/);
+  await page.fill('#p0', 'Solo');
+  await page.click('[data-rm="1"]');
+  await page.click('#startBtn');
+  await playing(page);
+  assert.equal(await page.locator('#micLabel').textContent(), 'Typing mode');
+  const word = await page.locator('#prompt').textContent();
+  await page.fill('#typeInput', 'zzzz');
+  await page.press('#typeInput', 'Enter');
+  assert.match(await page.locator('#typeNote').textContent(), /isn.t on the list/);
+  await page.click('[data-act="countTyped"]');
+  await page.waitForFunction(() => /^Said:\s*Zzzz/.test(document.getElementById('used').textContent.trim()));
+  await page.waitForSelector('#over:not([hidden])', { timeout: 60000 });
+  assert.equal(await page.locator('#overLead').textContent(), 'Game over');
+  assert.ok(word);
+  await page.close();
+}
+
+// ---------- 3. blocked microphone ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.addInitScript(() => {
+    window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { setTimeout(() => { this.onerror({ error: 'not-allowed' }); this.onend(); }, 20); } abort() {} };
+  });
+  await page.goto(page_url + '?dev=fast');
+  await page.click('#startBtn');
+  await page.waitForFunction(() => /mic is off/i.test(document.getElementById('overlay').textContent));
+  await snap(page, '7-blocked');
+  await page.click('[data-act="typeMode"]');
+  await playing(page);
+  assert.equal(await page.locator('#micLabel').textContent(), 'Typing mode');
+  await page.close();
+}
+
+// ---------- 4. looks at other sizes ----------
+if (shots) {
+  const page = await open('', { width: 1100, height: 800 });
+  await snap(page, '8-setup-desktop');
+  await page.fill('#p0', 'Christopher');
+  await page.click('#startBtn');
+  await say(page, 'ready');
+  await page.click('[data-act="skipIntro"]');
+  await playing(page);
+  await say(page, 'Lesotho');
+  await page.waitForTimeout(500);
+  await snap(page, '9-play-desktop');
+  await page.close();
+  const small = await open('', { width: 320, height: 568 });
+  await small.fill('#p0', 'Bartholomew');
+  await small.click('#startBtn');
+  await say(small, 'ready');
+  await small.waitForSelector('.ask');
+  await snap(small, '10-intro-small');
+  await small.click('[data-act="skipIntro"]');
+  await playing(small);
+  await snap(small, '11-play-small');
+  const overflow = await small.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert.ok(overflow <= 0, `page scrolls sideways by ${overflow}px at 320 wide`);
+  await small.close();
+}
+
+await browser.close();
+assert.deepEqual(errors, [], 'no console or page errors');
+console.log('e2e: all scenarios passed');
