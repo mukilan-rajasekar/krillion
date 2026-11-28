@@ -11,7 +11,7 @@ export function createSpeech({ onResult, onState, lang = 'en-US' }) {
   let startedAt = 0;
   let quickEnds = 0;
   let timer = null;
-  const info = { supported: !!SR, state: 'idle', lastError: '', results: 0, sessions: 0, lastText: '' };
+  const info = { supported: !!SR, state: 'idle', lastError: '', results: 0, sessions: 0, lastText: '', fellBack: false };
 
   function setState(state) {
     info.state = state;
@@ -51,7 +51,11 @@ export function createSpeech({ onResult, onState, lang = 'en-US' }) {
         if (!wanted) { if (info.state !== 'blocked') setState('idle'); return; }
         // Sessions end on their own after silence; start the next one.
         quickEnds = Date.now() - startedAt < 1500 ? quickEnds + 1 : 0;
-        if (quickEnds > 8) { wanted = false; setState('stopped'); return; }
+        if (quickEnds > 8) {
+          // "Always on" keeps dying on this device: fall back to one phrase at a time, once.
+          if (continuous) { continuous = false; info.fellBack = true; quickEnds = 0; }
+          else { wanted = false; setState('stopped'); return; }
+        }
         timer = setTimeout(begin, Math.min(150 * quickEnds, 1500));
       };
       startedAt = Date.now();
@@ -67,7 +71,8 @@ export function createSpeech({ onResult, onState, lang = 'en-US' }) {
   return {
     info,
     get supported() { return info.supported; },
-    setContinuous(v) { continuous = !!v; },
+    setContinuous(v) { continuous = !!v; info.fellBack = false; },
+    get continuous() { return continuous; },
     /** Call from a tap the first time, so the browser can ask for the mic. */
     start() {
       if (!SR) return;

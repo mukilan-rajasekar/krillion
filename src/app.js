@@ -50,6 +50,7 @@ let toastKey = '';
 let lastSecond = null;
 let wake = null;
 let micHint = null;
+let heardMark = 0; // speech results seen when the last round began
 const indexCache = {};
 const listener = new AnswerListener();
 const sound = createSound();
@@ -244,6 +245,10 @@ function setCategory() {
 function enterIntro(t) {
   setCategory();
   listener.flush();
+  // A whole round with nothing heard can mean the recogniser has silently
+  // stalled. Restart it now, while nothing counts anyway.
+  if (!typingOnly && game.round > 1 && speech.info.results === heardMark && speech.info.state !== 'blocked') speech.start();
+  heardMark = speech.info.results;
   closeTyping();
   phaseEnds = t + INTRO_MS;
   hideToast();
@@ -422,6 +427,10 @@ function renderMic() {
   $('micBtn').dataset.state = st;
   $('micLabel').textContent = label;
   if (mode === 'miccheck' && (st === 'blocked' || st === 'stopped')) renderMicCheck();
+  // Never let the clock run while nobody can be heard.
+  if (mode === 'play' && game && game.phase !== 'over' && !paused && (st === 'blocked' || st === 'stopped')) {
+    setPaused(true, 'The microphone stopped, so the game is paused. Resume turns it back on.', true);
+  }
 }
 
 // ---------- speech in ----------
@@ -439,7 +448,7 @@ function onSpeech(r) {
 }
 
 // ---------- host controls ----------
-function setPaused(on, note = '') {
+function setPaused(on, note = '', micTrouble = false) {
   if (mode !== 'play' || on === paused) return;
   const t = now();
   paused = on;
@@ -447,6 +456,7 @@ function setPaused(on, note = '') {
     pausedAt = t;
     if (game.phase === 'playing') game = pause(game, t);
     $('pauseNote').textContent = note || 'Nothing counts while the game is paused.';
+    $('pauseTypeBtn').hidden = !micTrouble;
     renderDiag();
   } else {
     phaseEnds += t - pausedAt;
@@ -455,7 +465,7 @@ function setPaused(on, note = '') {
     keepAwake();
     if (!typingOnly && speech.info.state !== 'listening' && speech.info.state !== 'starting') speech.start();
   }
-  $('pauseLayer').hidden = !on;
+  $('pauseLayer').hidden = !paused; // a failed mic restart may have paused again
   renderPlay();
 }
 
@@ -531,6 +541,7 @@ function countCustom(text) {
 $('pauseBtn').addEventListener('click', () => setPaused(true));
 $('resumeBtn').addEventListener('click', () => setPaused(false));
 $('endBtn').addEventListener('click', () => { speech.stop(); goSetup(); });
+$('pauseTypeBtn').addEventListener('click', () => { typingOnly = true; speech.stop(); setPaused(false); $('typeInput').focus(); });
 $('undoBtn').addEventListener('click', undo);
 $('typeBtn').addEventListener('click', openTyping);
 $('typeCancel').addEventListener('click', () => { closeTyping(); renderPlay(); });
@@ -556,12 +567,13 @@ function renderDiag() {
   $('diag').textContent = [
     `speech supported: ${i.supported}`,
     `state: ${i.state}`,
-    `mode: ${prefs.continuous ? 'always on' : 'phrase by phrase'}`,
+    `mode: ${speech.continuous ? 'always on' : 'phrase by phrase'}${i.fellBack ? ' (switched automatically)' : ''}`,
     `sessions started: ${i.sessions}`,
     `results received: ${i.results}`,
     `last error: ${i.lastError || 'none'}`,
     `last heard: ${i.lastText || 'nothing yet'}`,
     `sound: ${prefs.sound ? 'on' : 'off'}`,
+    `build: ${typeof BUILD === 'string' ? BUILD : 'dev'}`,
   ].join('\n');
 }
 

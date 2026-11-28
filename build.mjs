@@ -4,7 +4,7 @@
 import { build } from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
-const out = await build({ entryPoints: ['src/app.js'], bundle: true, format: 'iife', target: ['safari15', 'chrome100'], minify: true, write: false, legalComments: 'none' });
+const out = await build({ entryPoints: ['src/app.js'], bundle: true, format: 'iife', target: ['safari15', 'chrome100'], minify: true, write: false, legalComments: 'none', define: { BUILD: JSON.stringify(new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC') } });
 const js = out.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const css = readFileSync('src/styles.css', 'utf8');
 const body = readFileSync('src/page.html', 'utf8');

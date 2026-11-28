@@ -13,7 +13,7 @@ const fakeMic = () => {
   // Stands in for webkitSpeechRecognition. window.__say(text, final) "speaks".
   let live = null, n = 0;
   window.SpeechRecognition = window.webkitSpeechRecognition = class {
-    start() { live = this; this.i = 0; n++; setTimeout(() => this.onstart && this.onstart(), 10); }
+    start() { live = this; this.i = 0; n++; window.__continuous = this.continuous; setTimeout(() => this.onstart && this.onstart(), 10); }
     abort() { if (live === this) live = null; }
     stop() { this.abort(); }
   };
@@ -27,6 +27,7 @@ const fakeMic = () => {
     return true;
   };
   window.__drop = () => { const l = live; live = null; l && l.onend && l.onend(); };
+  window.__kill = (error) => { const l = live; live = null; if (l) { l.onerror({ error }); l.onend(); } };
 };
 
 const browser = await chromium.launch();
@@ -175,6 +176,45 @@ const playing = (page) => page.waitForFunction(() => document.getElementById('ov
   await page.click('[data-act="typeMode"]');
   await playing(page);
   assert.equal(await page.locator('#micLabel').textContent(), 'Typing mode');
+  await page.close();
+}
+
+// ---------- 3b. the mic dies mid-game: pause, never punish ----------
+{
+  const page = await open('?dev=fast');
+  await page.click('#startBtn');
+  await page.waitForSelector('#micHeard');
+  await say(page, 'ready');
+  await playing(page);
+  const secsBefore = Number(await page.locator('#secs').textContent());
+  await page.evaluate(() => window.__kill('not-allowed'));
+  await page.waitForSelector('#pauseLayer:not([hidden])');
+  assert.match(await page.locator('#pauseNote').textContent(), /microphone stopped/i);
+  assert.equal(await page.locator('#pauseTypeBtn').isVisible(), true);
+  await page.waitForTimeout(3000); // longer than the fast clock: nobody may lose a life
+  assert.equal(await page.locator('#overlay').isHidden(), true, 'no time-out while the mic is dead');
+  await page.click('#resumeBtn'); // a tap, so the browser lets the mic restart
+  await page.waitForFunction(() => document.getElementById('micBtn').dataset.state === 'listening');
+  assert.equal(await page.locator('#pauseLayer').isHidden(), true);
+  assert.ok(Number(await page.locator('#secs').textContent()) <= secsBefore);
+  await page.close();
+}
+
+// ---------- 3c. "always on" keeps dropping: switch to phrase-by-phrase by itself ----------
+{
+  const page = await open('?dev=fast');
+  await page.click('#startBtn');
+  await page.waitForSelector('#micHeard');
+  assert.equal(await page.evaluate(() => window.__continuous), true);
+  for (let i = 0; i < 12 && (await page.evaluate(() => window.__continuous)); i++) {
+    const before = await page.evaluate(() => window.__sessions());
+    await page.evaluate(() => window.__drop());
+    await page.waitForFunction((b) => window.__sessions() > b, before);
+  }
+  assert.equal(await page.evaluate(() => window.__continuous), false, 'fell back to phrase mode');
+  await say(page, 'ready');
+  await playing(page);
+  assert.equal(await page.locator('#micBtn').getAttribute('data-state'), 'listening');
   await page.close();
 }
 
