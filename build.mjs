@@ -9,8 +9,8 @@ const js = out.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const css = readFileSync('src/styles.css', 'utf8');
 const body = readFileSync('src/page.html', 'utf8');
 
-const FONTS = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap';
-const TITLE = 'Hot Seat';
+const FONTS = 'https://fonts.googleapis.com/css2?family=Jersey+15&family=Silkscreen:wght@400;700&display=swap';
+const TITLE = 'Krillion: Drinking Edition';
 const RESET = ':root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}';
 
 const full = `<!doctype html>
@@ -18,7 +18,8 @@ const full = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#5aa9e6">
+<meta name="description" content="A fan-made drinking-game take on Krillion. One phone, everyone answers out loud, rare answers sink deeper.">
 <title>${TITLE}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -133,3 +133,30 @@ test('host-counted answers without an id are tracked by their text', () => {
   assert.equal(r.ok, true);
   assert.equal(answer(r.state, { id: null, label: 'kiwi bird', tier: 1 }, 2000).reason, 'duplicate');
 });
+
+// ---------- drinking edition ----------
+test('answers sink the player by their tier and plankton costs a sip', async () => {
+  const { newGame, beginRound, answer, TIER_DEPTH } = await import('../src/engine.js');
+  let s = beginRound(newGame({ names: ['A', 'B', 'C'], categories: [{ id: 'x', size: 50 }] }), 0);
+  let r = answer(s, { id: 1, label: 'one', tier: 1 }, 100);
+  assert.equal(r.drink, 'sip');
+  assert.equal(r.state.players[0].sips, 1);
+  assert.equal(r.state.players[0].depth, TIER_DEPTH[1]);
+  r = answer(r.state, { id: 2, label: 'two', tier: 3 }, 200);
+  assert.equal(r.drink, null);
+  assert.equal(r.state.players[1].sips, 0);
+  assert.equal(r.state.players[1].depth, TIER_DEPTH[3]);
+  r = answer(r.state, { id: 3, label: 'three', tier: 4 }, 300);
+  assert.equal(r.drink, 'give');
+});
+
+test('a one in a krillion answer makes everyone else drink, and a pop costs two', async () => {
+  const { newGame, beginRound, answer, expire, POP_SIPS } = await import('../src/engine.js');
+  let s = beginRound(newGame({ names: ['A', 'B', 'C'], categories: [{ id: 'x', size: 50 }] }), 0);
+  const r = answer(s, { id: 9, label: 'deep', tier: 5 }, 100);
+  assert.equal(r.drink, 'all');
+  assert.deepEqual(r.state.players.map((p) => p.sips), [0, 1, 1]);
+  assert.equal(r.state.players[0].depth, 1000);
+  s = expire(r.state, 10 ** 7);
+  assert.equal(s.players[1].sips, 1 + POP_SIPS);
+});

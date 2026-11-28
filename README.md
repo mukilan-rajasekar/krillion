@@ -1,23 +1,36 @@
-# Hot Seat
+# Krillion: Drinking Edition
 
-A voice-driven hot-potato trivia game for a group in the same room. One phone
-sits in the middle of the table. On your turn, say an answer to the question
-out loud before the clock runs out; a valid answer passes the clock on.
+A fan-made drinking-game take on Krillion for a group in the same room. One
+phone sits in the middle of the table. On your turn, say an answer to the
+prompt out loud before the puffer pops; a valid answer passes the puffer on.
+Rarer answers sink you deeper, obvious ones cost you a sip.
+
+Not affiliated with Krillion or its makers.
 
 ## Rules
 
-- Each question starts with a 30 second clock.
-- A valid answer passes the clock to the next player with whatever time was
+- Each prompt starts with a 30 second fuse.
+- A valid answer passes the puffer to the next player with whatever time was
   left, but never less than 8 seconds.
-- If the clock runs out on your turn you lose a life and a new question starts.
-- Every answer has a rarity: Common, Uncommon, Rare, Epic, Legendary.
-  An Epic answer wins back a lost life; a Legendary answer earns an extra one.
-- No lives left and you're out. Last player standing wins.
-- The screen takes the colour of whoever's turn it is.
+- Every answer has a tier, and each tier sinks you a set depth:
+  - **Plankton** (100m): the answer everyone thinks of. Take a sip.
+  - **Schooler** (300m) and **Rare** (600m): safe.
+  - **Deep cut** (850m): hand out a sip, and win back a lost life.
+  - **One in a krillion** (1,000m): everyone else drinks, and you earn an
+    extra life.
+- Repeat an answer that was already said: sip.
+- If the puffer pops on your turn you drink 2, lose a life, and a new prompt
+  starts.
+- No lives left and you're out: finish your drink. Last one afloat wins.
+- If every answer on a list gets said, nobody loses a life and everybody drinks.
+- The big nameplate takes the colour of whoever's turn it is.
 
-Host buttons: **Undo** (take back the last answer or time-out), **Type it**
-(when the mic mishears), **Count it** (when a fair answer isn't on the list)
-and **Pause**.
+Any drink works, and anyone can skip a sip. The end screen shows each
+player's depth and a rough sip tally.
+
+Host buttons: **Undo** (take back the last answer or pop), **Type it**
+(when the mic mishears), **Count it** (when a fair answer isn't on the list;
+it counts as a Schooler) and **Pause**.
 
 ## Play it
 
@@ -57,7 +70,8 @@ microphone (needs Playwright available).
 - `src/listener.js` – turns the recogniser's changing guesses into decisions.
 - `src/speech.js` – wrapper around the browser's Web Speech API.
 - `src/data/` – the questions and their answer lists.
-- `src/app.js`, `src/page.html`, `src/styles.css` – the screen.
+- `src/app.js`, `src/page.html`, `src/styles.css` – the screen, including the
+  pixel puffer and the ocean theme.
 
 ## Adding a question
 

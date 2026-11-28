@@ -1,4 +1,4 @@
-import { newGame, beginRound, answer, expire, nextRound, pause, resume, clockLeft, categoryId, TIER_NAMES } from './engine.js';
+import { newGame, beginRound, answer, expire, nextRound, pause, resume, clockLeft, categoryId, TIER_NAMES, TIER_DEPTH, POP_SIPS } from './engine.js';
 import { buildIndex, findMatch, words } from './matcher.js';
 import { AnswerListener } from './listener.js';
 import { createSpeech } from './speech.js';
@@ -10,6 +10,35 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const now = () => performance.now();
 const titleCase = (s) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const metres = (n) => `${n.toLocaleString('en-US')}m`;
+
+/** "Breakfast food" -> "Name a breakfast food". */
+function ask(prompt) {
+  if (/^something\b/i.test(prompt)) return `Name ${prompt[0].toLowerCase()}${prompt.slice(1)}`;
+  const first = prompt.split(' ')[0];
+  const acronym = first.length > 1 && first === first.toUpperCase();
+  const an = /^(NBA|NFL)\b/.test(prompt) || (!/^US\b/.test(prompt) && /^[aeiou]/i.test(prompt));
+  return `Name ${an ? 'an' : 'a'} ${acronym ? prompt : prompt[0].toLowerCase() + prompt.slice(1)}`;
+}
+
+// The puffer, as pixels. One character per pixel, facing right.
+const PUFFER_ROWS = [
+  '....S...S...S...',
+  '.....YYYYYYY....',
+  '.S.YYYYOYYYYY.S.',
+  '...YYOYYYYYYYY..',
+  'O.YYYYYYYOYWKY..',
+  'OOYYYYYYYYYWKYY.',
+  'OOYYOYYYYYYYYYPP',
+  'O.YYYYWWWWWWYYPP',
+  '...YWWWWWWWWWY..',
+  '.S.WWWWWWWWWW.S.',
+  '.....WWWWWWW....',
+  '....S...S...S...',
+];
+const PUFFER_INK = { Y: '#f6c945', O: '#d98a1e', W: '#fff1c2', K: '#0a1428', S: '#ffffff', P: '#ff8fa3' };
+const PUFFER = `<svg viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">${PUFFER_ROWS.map((row, y) => [...row].map((c, x) => (PUFFER_INK[c] ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${PUFFER_INK[c]}"/>` : '')).join('')).join('')}</svg>`;
+for (const el of document.querySelectorAll('.puffer')) el.innerHTML = PUFFER;
 
 // "?dev=fast" shortens every timer so the whole game can be tested in seconds.
 const DEV = new URLSearchParams(location.search).get('dev') === 'fast';
@@ -24,7 +53,7 @@ const COLORS = ['#ffd84d', '#7fd1ff', '#ff9ec0', '#8ce0a0', '#ffa24d', '#c3a6ff'
 const colorOf = (i) => COLORS[i % COLORS.length];
 
 // ---------- saved preferences (this device only) ----------
-const STORE = 'hotseat.v1';
+const STORE = 'krillion-drinking.v1';
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const prefs = { names: ['', ''], clock: 30, lives: 3, sound: !isIOS, continuous: true, off: [] };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(STORE)) || {}); } catch { /* fresh start */ }
@@ -57,7 +86,7 @@ const sound = createSound();
 const speech = createSpeech({ onResult: onSpeech, onState: renderMic });
 
 // ---------- small render helpers ----------
-const HEART = '<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20.5S3 14.9 3 8.4C3 5.2 5.4 3 8.1 3c1.6 0 3 .8 3.9 2.1C12.9 3.8 14.3 3 15.9 3 18.6 3 21 5.2 21 8.4c0 6.5-9 12.1-9 12.1z"/></svg>';
+const HEART = '<svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h2v1h1V0h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1H0V1h1z"/></svg>';
 const LOST = HEART.replace('<svg', '<svg class="lost"');
 function lives(have, outOf = have) {
   const n = Math.max(have, outOf);
@@ -71,7 +100,7 @@ function show(id) {
   window.scrollTo(0, 0);
 }
 function seat(color) {
-  $('app').style.setProperty('--seat', color || '#ffffff');
+  $('app').style.setProperty('--seat', color || '#5fd8ff');
 }
 function overlay(html, kind = '') {
   const el = $('overlay');
@@ -256,8 +285,8 @@ function enterIntro(t) {
   renderPlay();
   overlay(`<div class="card">
     <p class="kicker">Round ${game.round}</p>
-    <h2 class="ask">${esc(cat.prompt)}</h2>
-    <p class="line">${esc(p.name)} goes first</p>
+    <h2 class="ask">${esc(ask(cat.prompt))}</h2>
+    <p class="line"><span class="chip" style="background:${colorOf(game.turn)}">${esc(p.name)}</span> dives first</p>
     <div class="count" id="count">${Math.ceil(INTRO_MS / 1000)}</div>
     <button type="button" class="btn" data-act="skipIntro">Start now</button>
   </div>`);
@@ -291,12 +320,13 @@ function commit(ans, at, t, key = null) {
   listener.miss = null;
   sound.good(ans.tier);
   const extra = res.heart === 'bonus' ? '<b>+1 life</b>' : res.heart === 'restored' ? '<b>life back</b>' : '';
-  toast(`<span>${esc(before.players[res.by].name)}:</span><b>${esc(ans.label)}</b><span class="rar">${TIER_NAMES[ans.tier]}</span>${extra}`, 2800);
+  const call = { sip: 'take a sip', give: 'hand out a sip', all: 'everyone else drinks' }[res.drink];
+  toast(`<span>${esc(before.players[res.by].name)}:</span><b>${esc(ans.label)}</b><span class="rar t${ans.tier}">${TIER_NAMES[ans.tier]} · ${metres(TIER_DEPTH[ans.tier])}</span>${call ? `<b class="call">${call}</b>` : ''}${extra}`, ans.tier >= 4 ? 4500 : 2800);
   lastSecond = null;
   renderPlay();
   if (game.phase === 'cleared') {
     phaseEnds = t + OUT_MS;
-    overlay(`<div class="card"><p class="kicker">Round ${game.round}</p><h2 class="card-title">Every answer said</h2><p class="line">Nobody loses a life.</p></div>`, 'dark');
+    overlay(`<div class="card"><p class="kicker">Round ${game.round}</p><h2 class="card-title">Clean sweep</h2><p class="line">Every answer said. Nobody loses a life. Cheers, everybody drinks.</p></div>`);
   }
   return true;
 }
@@ -306,7 +336,7 @@ function decide(d, t) {
   if (game.used.some((u) => u.id === a.id)) {
     // The tail end of an answer we just accepted is not a repeat.
     const echo = lastAccept && lastAccept.id === a.id && lastAccept.key === d.key && t - lastAccept.t < 2500;
-    if (!echo) { sound.bad(); toast(`Already said: <b>${esc(a.name)}</b>`, 2200); }
+    if (!echo) { sound.bad(); toast(`Already said: <b>${esc(a.name)}</b><b class="call">sip</b>`, 2600); }
     listener.consume(d, t);
     return;
   }
@@ -327,8 +357,9 @@ function timeUp(t) {
   phaseEnds = t + OUT_MS;
   renderPlay();
   overlay(`<div class="card">
-    <h2 class="card-title">Time’s up</h2>
-    <p class="line"><span class="chip" style="background:${colorOf(i)}">${esc(p.name)}</span> ${p.out ? 'is out' : 'loses a life'}</p>
+    <span class="puffer big">${PUFFER}</span>
+    <h2 class="card-title">Pop!</h2>
+    <p class="line"><span class="chip" style="background:${colorOf(i)}">${esc(p.name)}</span> ${p.out ? 'is out. Finish your drink.' : `drinks ${POP_SIPS} and loses a life`}</p>
     <div class="lives big">${lives(p.hearts, game.cfg.startHearts)}</div>
   </div>`, 'dark');
 }
@@ -368,7 +399,9 @@ function tick() {
 
 function drawClock(left) {
   const ms = Math.max(left, 0);
-  $('fill').style.width = `${Math.min(100, (ms / game.cfg.clockMs) * 100)}%`;
+  const part = Math.min(1, ms / game.cfg.clockMs);
+  $('fill').style.width = `${part * 100}%`;
+  $('clock').style.setProperty('--puff', (1 - part).toFixed(3));
   const secs = Math.ceil(ms / 1000);
   const running = game.phase === 'playing' && game.clock.since != null;
   $('clock').className = `clock${running && ms <= 5000 ? ' low' : ''}${running ? '' : ' off'}`;
@@ -405,11 +438,12 @@ function renderPlay() {
   const p = game.players[game.turn];
   seat(colorOf(game.turn));
   $('roundLabel').textContent = `Round ${game.round}`;
-  $('prompt').textContent = cat.prompt;
+  $('prompt').textContent = ask(cat.prompt);
   setName($('who'), p.name);
   $('whoLives').innerHTML = lives(p.hearts, game.cfg.startHearts);
+  $('whoDepth').textContent = `Depth ${metres(p.depth)}`;
   $('roster').innerHTML = game.players.map((q, i) => `
-    <li class="${i === game.turn ? 'on' : ''}${q.out ? ' out' : ''}"><i style="background:${colorOf(i)}" aria-hidden="true"></i><span>${esc(q.name)}</span><span class="n">${q.out ? 'out' : plural(q.hearts, 'life').replace('lifes', 'lives')}</span></li>`).join('');
+    <li class="${i === game.turn ? 'on' : ''}${q.out ? ' out' : ''}"><i style="background:${colorOf(i)}" aria-hidden="true"></i><span>${esc(q.name)}</span><span class="n">${q.out ? 'out' : `${plural(q.hearts, 'life').replace('lifes', 'lives')} · ${metres(q.depth)}`}</span></li>`).join('');
   $('used').innerHTML = game.used.length
     ? `<span class="dim">Said:</span> ${game.used.map((u) => (u.tier >= 4 ? `<b>${esc(u.label)}</b>` : esc(u.label))).join(', ')}`
     : '<span class="dim">Nothing said yet this round.</span>';
@@ -525,14 +559,14 @@ function submitTyped() {
   }
   const a = cat.answers[m.id];
   const r = commit({ id: a.id, label: a.name, tier: a.tier }, t, t);
-  if (r === 'duplicate') { sound.bad(); typeNote(`<span>${esc(a.name)} has already been said.</span>`); }
+  if (r === 'duplicate') { sound.bad(); typeNote(`<span>${esc(a.name)} has already been said. Sip.</span>`); }
   finishTyped(r);
 }
 function countCustom(text) {
   const label = titleCase(text.trim());
   if (!label || game.phase !== 'playing') return;
   const t = now();
-  const r = commit({ id: null, label, tier: 1 }, t, t);
+  const r = commit({ id: null, label, tier: 2 }, t, t); // off-list answers are safe: no sip, no reward
   if (r === 'duplicate') toast(`Already said: <b>${esc(label)}</b>`, 2200);
   listener.miss = null;
   finishTyped(r);
@@ -586,17 +620,17 @@ function showOver() {
   const solo = game.players.length === 1;
   const w = game.winner != null ? game.players[game.winner] : null;
   seat(colorOf(w ? game.winner : 0));
-  $('overLead').textContent = w ? 'Last one standing' : 'Game over';
+  $('overLead').textContent = w ? 'Last one afloat' : 'Game over';
   setName($('overName'), w ? w.name : plural(game.players[0].answers, 'answer'));
   $('overLine').textContent = w
-    ? `Won after ${plural(game.round, 'round')}.`
+    ? `Won after ${plural(game.round, 'round')}. Everyone else drinks.`
     : `${game.players[0].name} lasted ${plural(game.round, 'round')}.`;
-  const order = game.players.map((p, i) => ({ p, i })).sort((a, b) => (b.i === game.winner) - (a.i === game.winner) || b.p.answers - a.p.answers);
+  const order = game.players.map((p, i) => ({ p, i })).sort((a, b) => (b.i === game.winner) - (a.i === game.winner) || b.p.depth - a.p.depth);
   $('standings').innerHTML = order.map(({ p }) => `
     <li>
       <b>${esc(p.name)}</b>
       <span>${p.out || solo ? 'out' : `<span class="lives">${lives(p.hearts)}</span>`}</span>
-      <span class="meta">${plural(p.answers, 'answer')}${p.best ? `, rarest: <b>${esc(p.best.label)}</b> (${TIER_NAMES[p.best.tier].toLowerCase()})` : ''}</span>
+      <span class="meta">${metres(p.depth)} deep, ${plural(p.answers, 'answer')}, ${plural(p.sips, 'sip')}${p.best ? `, rarest: <b>${esc(p.best.label)}</b> (${TIER_NAMES[p.best.tier].toLowerCase()})` : ''}</span>
     </li>`).join('');
   show('over');
 }

@@ -1,9 +1,9 @@
 {
-  "name": "hot-seat",
-  "version": "0.1.0",
+  "name": "krillion-drinking-edition",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Voice-driven hot-potato trivia party game. One device, everyone answers out loud.",
+  "description": "Krillion: Drinking Edition. A fan-made, voice-driven pass-the-puffer trivia drinking game. One device, everyone answers out loud.",
   "scripts": {
     "test": "node --test test/*.test.js",
     "build": "node build.mjs",

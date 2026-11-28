@@ -69,15 +69,15 @@ const playing = (page) => page.waitForFunction(() => document.getElementById('ov
   await say(page, 'ready');
   await playing(page);
   assert.equal(await who(page), 'Maya');
-  assert.equal(await page.locator('#prompt').textContent(), 'Country');
-  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('app')).backgroundColor), 'rgb(255, 216, 77)', 'screen takes the first player\'s colour');
+  assert.equal(await page.locator('#prompt').textContent(), 'Name a country');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.seat')).backgroundColor), 'rgb(255, 216, 77)', 'nameplate takes the first player\'s colour');
   assert.equal(await page.locator('#micBtn').getAttribute('data-state'), 'listening');
 
   // interim then final, like a real recogniser
   await say(page, 'fran', false);
   await say(page, 'France', false);
   await page.waitForFunction(() => document.getElementById('who').textContent === 'Sam');
-  assert.match(await page.locator('#toast').textContent(), /Maya:.*France.*Common/);
+  assert.match(await page.locator('#toast').textContent(), /Maya:.*France.*Plankton.*take a sip/);
   await say(page, 'France', true); // late final of the same phrase must not count as Sam's
   await page.waitForTimeout(150);
   assert.equal(await who(page), 'Sam');
@@ -94,7 +94,7 @@ const playing = (page) => page.waitForFunction(() => document.getElementById('ov
   await page.waitForFunction(() => document.getElementById('who').textContent === 'Alexandria');
   await say(page, 'Tuvalu'); // rarest tier: +1 heart
   await page.waitForFunction(() => document.getElementById('who').textContent === 'Maya');
-  assert.match(await page.locator('#toast').textContent(), /Tuvalu.*Legendary.*\+1 life/);
+  assert.match(await page.locator('#toast').textContent(), /Tuvalu.*One in a krillion.*everyone else drinks.*\+1 life/);
   await snap(page, '3-play');
   assert.equal(await usedCount(page), 3);
 
@@ -105,9 +105,9 @@ const playing = (page) => page.waitForFunction(() => document.getElementById('ov
   await page.waitForFunction(() => document.getElementById('micBtn').dataset.state === 'listening');
 
   // Maya says nothing: pop
-  await page.waitForFunction(() => /Time.s up/.test(document.getElementById('overlay').textContent));
+  await page.waitForFunction(() => /Pop!/.test(document.getElementById('overlay').textContent));
   await snap(page, '4-pop');
-  assert.match(await page.locator('#overlay').textContent(), /Maya\s+loses a life/);
+  assert.match(await page.locator('#overlay').textContent(), /Maya\s+drinks 2 and loses a life/);
   await playing(page);
   assert.equal(await who(page), 'Sam', 'next player opens the new round');
   assert.equal(await usedCount(page), 0);
@@ -129,7 +129,7 @@ const playing = (page) => page.waitForFunction(() => document.getElementById('ov
   // let everyone time out until someone wins
   await page.waitForSelector('#over:not([hidden])', { timeout: 60000 });
   await snap(page, '6-over');
-  assert.equal(await page.locator('#overLead').textContent(), 'Last one standing');
+  assert.equal(await page.locator('#overLead').textContent(), 'Last one afloat');
   assert.equal(await page.locator('#standings li').count(), 3);
   await page.click('#againBtn');
   await page.waitForSelector('#micHeard');

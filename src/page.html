@@ -1,51 +1,78 @@
 <div id="app">
 
   <section class="screen" id="setup">
-    <h1>Hot Seat</h1>
-    <p class="how">One phone in the middle of the table. On your turn, say an answer out loud before the clock runs out, and the clock passes to the next player. Answers nobody thinks of win lives back.</p>
-
-    <h2>Who's playing <span class="note">in the order you're sitting</span></h2>
-    <ol id="players" class="players"></ol>
-    <button type="button" id="addPlayer" class="link">+ Add a player</button>
-
-    <div class="row-head">
-      <h2>Questions <span class="note" id="catCount"></span></h2>
-      <span><button type="button" class="link" id="catsAll">All</button> <button type="button" class="link" id="catsNone">None</button></span>
-    </div>
-    <div id="cats" class="checks"></div>
-
-    <details id="options">
-      <summary>Options</summary>
-      <div class="opt">
-        <span id="lblClock">Clock</span>
-        <div class="seg" role="group" aria-labelledby="lblClock" data-opt="clock">
-          <button type="button" data-val="20">20s</button><button type="button" data-val="30">30s</button><button type="button" data-val="45">45s</button>
-        </div>
+    <header class="hero">
+      <div class="hero-in">
+        <div class="sun" aria-hidden="true"></div>
+        <div class="cloud c1" aria-hidden="true"></div>
+        <div class="cloud c2" aria-hidden="true"></div>
+        <h1><span class="logo">Krillion</span> <span class="sub">Drinking Edition</span></h1>
+        <p class="tag">one phone · say it out loud · rare answers sink deeper · obvious ones drink</p>
       </div>
-      <div class="opt">
-        <span id="lblLives">Lives</span>
-        <div class="seg" role="group" aria-labelledby="lblLives" data-opt="lives">
-          <button type="button" data-val="2">2</button><button type="button" data-val="3">3</button><button type="button" data-val="5">5</button>
-        </div>
-      </div>
-      <div class="opt">
-        <span id="lblSound">Sounds</span>
-        <div class="seg" role="group" aria-labelledby="lblSound" data-opt="sound">
-          <button type="button" data-val="false">Off</button><button type="button" data-val="true">On</button>
-        </div>
-      </div>
-      <div class="opt">
-        <span id="lblMode">Listening</span>
-        <div class="seg" role="group" aria-labelledby="lblMode" data-opt="continuous">
-          <button type="button" data-val="true">Always on</button><button type="button" data-val="false">Phrase by phrase</button>
-        </div>
-      </div>
-      <p class="small">If the mic keeps cutting out, switch the listening setting. On iPhone, sounds can interrupt the mic, so they start off.</p>
-    </details>
+      <div class="sea" aria-hidden="true"><span class="puffer"></span></div>
+    </header>
 
-    <div class="startbar">
-      <button type="button" id="startBtn" class="btn fill big">Start</button>
-      <p class="small" id="supportNote"></p>
+    <div class="wrap">
+      <details id="rules">
+        <summary>How to play</summary>
+        <ul class="rules">
+          <li>Phone in the middle of the table. On your turn, say an answer before the puffer pops. A good answer passes the puffer on with whatever time was left.</li>
+          <li><b class="t1">Plankton</b> The answer everyone thinks of. Take a sip.</li>
+          <li><b class="t2">Schooler</b> and <b class="t3">Rare</b> Safe. You just sink deeper.</li>
+          <li><b class="t4">Deep cut</b> Hand out a sip, and win back a lost life.</li>
+          <li><b class="t5">One in a krillion</b> Everyone else drinks. You get an extra life.</li>
+          <li><b>Repeat an answer</b> Sip.</li>
+          <li><b>Puffer pops on you</b> Drink 2 and lose a life.</li>
+          <li><b>Out of lives</b> Finish your drink. Last one afloat wins.</li>
+        </ul>
+        <p class="small">Any drink works. Skip a sip whenever you want.</p>
+      </details>
+
+      <h2>Who's diving <span class="note">in the order you're sitting</span></h2>
+      <ol id="players" class="players"></ol>
+      <button type="button" id="addPlayer" class="link">+ Add a player</button>
+
+      <div class="row-head">
+        <h2>Prompts <span class="note" id="catCount"></span></h2>
+        <span><button type="button" class="link" id="catsAll">All</button> <button type="button" class="link" id="catsNone">None</button></span>
+      </div>
+      <div id="cats" class="checks"></div>
+
+      <details id="options">
+        <summary>Options</summary>
+        <div class="opt">
+          <span id="lblClock">Fuse</span>
+          <div class="seg" role="group" aria-labelledby="lblClock" data-opt="clock">
+            <button type="button" data-val="20">20s</button><button type="button" data-val="30">30s</button><button type="button" data-val="45">45s</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span id="lblLives">Lives</span>
+          <div class="seg" role="group" aria-labelledby="lblLives" data-opt="lives">
+            <button type="button" data-val="2">2</button><button type="button" data-val="3">3</button><button type="button" data-val="5">5</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span id="lblSound">Sounds</span>
+          <div class="seg" role="group" aria-labelledby="lblSound" data-opt="sound">
+            <button type="button" data-val="false">Off</button><button type="button" data-val="true">On</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span id="lblMode">Listening</span>
+          <div class="seg" role="group" aria-labelledby="lblMode" data-opt="continuous">
+            <button type="button" data-val="true">Always on</button><button type="button" data-val="false">Phrase by phrase</button>
+          </div>
+        </div>
+        <p class="small">If the mic keeps cutting out, switch the listening setting. On iPhone, sounds can interrupt the mic, so they start off.</p>
+      </details>
+
+      <p class="fine">Fan-made party game. Not affiliated with Krillion or its makers.</p>
+
+      <div class="startbar">
+        <button type="button" id="startBtn" class="btn fill big">Begin descent</button>
+        <p class="small" id="supportNote"></p>
+      </div>
     </div>
   </section>
 
@@ -55,16 +82,17 @@
       <button type="button" id="pauseBtn" class="link">Pause</button>
     </div>
 
-    <h2 id="prompt" class="prompt">Breakfast food</h2>
+    <h2 id="prompt" class="prompt">Name a breakfast food</h2>
 
     <div class="clock" id="clock">
+      <span class="puffer" aria-hidden="true"></span>
       <div class="track"><div class="fill" id="fill"></div></div>
       <output id="secs" aria-label="Seconds left">30</output>
     </div>
 
     <div class="seat">
       <div id="who" class="who">Player</div>
-      <div id="whoLives" class="lives big"></div>
+      <div class="seat-meta"><span id="whoLives" class="lives big"></span><span id="whoDepth" class="depth"></span></div>
       <div id="toast" class="toast" role="status" hidden></div>
       <div id="live" class="live" aria-hidden="true"></div>
     </div>
@@ -75,7 +103,7 @@
     <form id="typeForm" class="typeform" hidden autocomplete="off">
       <label class="sr" for="typeInput">Type the answer</label>
       <input id="typeInput" type="text" placeholder="Type the answer" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
-      <button type="submit" class="btn fill">Enter</button>
+      <button type="submit" class="btn fill">Dive</button>
       <button type="button" id="typeCancel" class="btn">Cancel</button>
       <p id="typeNote" class="small" hidden></p>
     </form>
@@ -92,7 +120,7 @@
     <h2 id="overName" class="who">Player</h2>
     <p id="overLine" class="over-line"></p>
     <ol id="standings" class="standings"></ol>
-    <button type="button" id="againBtn" class="btn fill big">Play again</button>
+    <button type="button" id="againBtn" class="btn fill big">Dive again</button>
     <button type="button" id="changeBtn" class="btn">Change players</button>
   </section>
 

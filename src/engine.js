@@ -2,7 +2,11 @@
 // takes the current time, so the whole game can be tested without waiting.
 
 export const DEFAULTS = { clockMs: 30000, floorMs: 8000, startHearts: 3, maxHearts: 6 };
-export const TIER_NAMES = ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
+export const TIER_NAMES = ['', 'Plankton', 'Schooler', 'Rare', 'Deep cut', 'One in a krillion'];
+// How far each tier sinks the player who said it, in metres.
+export const TIER_DEPTH = [0, 100, 300, 600, 850, 1000];
+// Drinking rules. Sips are only counted so the end screen can show a tally.
+export const POP_SIPS = 2;
 
 const clone = (s) => JSON.parse(JSON.stringify(s));
 
@@ -13,7 +17,7 @@ export function newGame({ names, categories, settings = {} }) {
     cfg,
     phase: 'intro', // intro -> playing -> popped | cleared -> intro ... -> over
     round: 1,
-    players: names.map((name) => ({ name, hearts: cfg.startHearts, out: false, answers: 0, best: null })),
+    players: names.map((name) => ({ name, hearts: cfg.startHearts, out: false, answers: 0, best: null, depth: 0, sips: 0 })),
     turn: 0,
     queue: categories.map((c) => c.id),
     sizes: Object.fromEntries(categories.map((c) => [c.id, c.size])),
@@ -67,18 +71,25 @@ export function answer(s, a, at, now = at) {
   if (a.tier >= 5 && p.hearts < t.cfg.maxHearts) { p.hearts++; heart = 'bonus'; }
   else if (a.tier === 4 && p.hearts < t.cfg.startHearts) { p.hearts++; heart = 'restored'; }
   p.answers++;
+  p.depth += TIER_DEPTH[a.tier] || 0;
+  // plankton: the speaker sips. deep cut: they hand one out. krillion: everyone else drinks.
+  let drink = null;
+  if (a.tier === 1) { p.sips++; drink = 'sip'; }
+  else if (a.tier === 4) drink = 'give';
+  else if (a.tier >= 5) { drink = 'all'; t.players.forEach((q, i) => { if (i !== by && !q.out) q.sips++; }); }
   if (!p.best || a.tier > p.best.tier) p.best = { label: a.label, tier: a.tier };
   t.used.push({ id: a.id ?? null, label: a.label, tier: a.tier, by });
   t.turn = nextAlive(t, by);
 
   const size = t.sizes[categoryId(t)];
   if (size && t.used.filter((u) => u.id != null).length >= size) {
-    t.phase = 'cleared'; // every answer has been said: nobody loses a heart
+    t.phase = 'cleared'; // every answer has been said: nobody loses a heart, everybody toasts
+    t.players.forEach((q) => { if (!q.out) q.sips++; });
     t.clock = { left: 0, since: null };
   } else {
     t.clock = { left: Math.max(left, t.cfg.floorMs), since: now };
   }
-  return { state: t, ok: true, heart, by };
+  return { state: t, ok: true, heart, drink, by };
 }
 
 /** The clock ran out on the current player. */
@@ -87,6 +98,7 @@ export function expire(s, now) {
   const t = clone(s);
   const p = t.players[t.turn];
   p.hearts = Math.max(0, p.hearts - 1);
+  p.sips += POP_SIPS;
   if (p.hearts === 0) p.out = true;
   t.last = { type: 'pop', player: t.turn, out: p.out };
   t.clock = { left: 0, since: null };
