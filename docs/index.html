@@ -241,18 +241,42 @@ h1 { position: relative; z-index: 1; }
 .roster i { width: 1.1rem; height: 1.1rem; border: 2px solid var(--edge); flex: none; }
 .roster li.on { border-color: #fff; background: #17305a; }
 .roster li.out { opacity: 0.45; text-decoration: line-through; }
-.roster .n { font-variant-numeric: tabular-nums; font-weight: 500; color: var(--dim); }
+.roster .n { font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; }
+.roster .n svg { width: 0.75rem; height: 0.65rem; fill: var(--pink); margin: 0 0.35rem 0 0.1rem; }
+.roster span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 .typeform { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
 .typeform input { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 0.8rem; background: var(--panel); border: 3px solid var(--line); border-radius: 0; box-shadow: 0 0 0 3px var(--edge); }
 .typeform .small { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; font-weight: 700; color: var(--ink); }
 
-.hostbar { display: flex; gap: 0.6rem; align-items: center; padding: 3px; }
+/* The type box and host buttons stay within reach, however long the roster is. */
+.dock {
+  position: sticky; bottom: 0; z-index: 4;
+  display: flex; flex-direction: column; gap: 0.7rem;
+  margin: 0 calc(-1 * var(--pad)) calc(-1.1rem); padding: 0.7rem calc(var(--pad) + 3px) calc(0.7rem + 3px);
+  background: #060c1a; border-top: 3px solid var(--edge);
+}
+.hostbar { display: flex; gap: 0.6rem; align-items: center; }
 .mic { margin-left: auto; border: 0; background: none; min-height: 46px; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; padding: 0 0.2rem; }
 .mic i { width: 12px; height: 12px; border: 2px solid var(--line); flex: none; }
 .mic[data-state="listening"] i { background: var(--line); animation: blink 1.4s steps(2, jump-none) infinite; }
 .mic[data-state="blocked"] span, .mic[data-state="stopped"] span, .mic[data-state="idle"] span { text-decoration: underline; text-underline-offset: 3px; }
 @keyframes blink { 50% { opacity: 0.3; } }
+
+/* A phone lying on its side: prompt and controls on the left, nameplate on the right. */
+@media (orientation: landscape) and (max-height: 540px) {
+  #play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(6, auto) 1fr auto; column-gap: 1.2rem; row-gap: 0.6rem; max-width: 60rem; align-content: start; }
+  #play > * { grid-column: 1; }
+  #play > .seat { grid-column: 2; grid-row: 1 / span 7; min-height: 0; align-self: start; position: sticky; top: 0.8rem; height: calc(100vh - 7rem); height: calc(100dvh - 7rem); }
+  #play > .dock { grid-column: 1 / -1; grid-row: 8; flex-direction: row; align-items: center; }
+  #play > .dock > * { flex: 1; }
+  #play .prompt { font-size: clamp(1.6rem, 5vw, 2.6rem); }
+  #play .clock { min-height: 48px; }
+  #play #secs { font-size: 1.9rem; }
+  .card { gap: 0.5rem; }
+  .card .count { font-size: 3rem; }
+  .card .puffer.big { width: 84px; }
+}
 
 /* ---------- full-screen moments ---------- */
 .overlay {
@@ -398,6 +422,7 @@ h1 { position: relative; z-index: 1; }
     <p id="used" class="used"></p>
     <ul id="roster" class="roster"></ul>
 
+    <div class="dock">
     <form id="typeForm" class="typeform" hidden autocomplete="off">
       <label class="sr" for="typeInput">Type the answer</label>
       <input id="typeInput" type="text" placeholder="Type the answer" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
@@ -410,6 +435,7 @@ h1 { position: relative; z-index: 1; }
       <button type="button" id="undoBtn" class="btn" disabled>Undo</button>
       <button type="button" id="typeBtn" class="btn">Type it</button>
       <button type="button" id="micBtn" class="mic" data-state="idle"><i aria-hidden="true"></i><span id="micLabel">Mic off</span></button>
+    </div>
     </div>
   </section>
 
@@ -438,7 +464,19 @@ h1 { position: relative; z-index: 1; }
   </div>
 </div>
 
-<script>(()=>{var Ua={clockMs:3e4,floorMs:8e3,startHearts:3,maxHearts:6},le=["","Plankton","Schooler","Rare","Deep cut","One in a krillion"],ce=[0,100,300,600,850,1e3],ue=2,$=e=>JSON.parse(JSON.stringify(e));function Be({names:e,categories:a,settings:t={}}){let n={...Ua,...t};return{cfg:n,phase:"intro",round:1,players:e.map(o=>({name:o,hearts:n.startHearts,out:!1,answers:0,best:null,depth:0,sips:0})),turn:0,queue:a.map(o=>o.id),sizes:Object.fromEntries(a.map(o=>[o.id,o.size])),catPos:0,used:[],clock:{left:n.clockMs,since:null},last:null,winner:null}}var de=e=>e.queue[e.catPos%e.queue.length],F=(e,a)=>e.clock.since==null?e.clock.left:e.clock.left-(a-e.clock.since);function Pe(e,a){let t=e.players.length;for(let n=1;n<=t;n++){let o=(a+n)%t;if(!e.players[o].out)return o}return a}function Ae(e,a){if(e.phase!=="intro")return e;let t=$(e);return t.phase="playing",t.clock={left:t.cfg.clockMs,since:a},t}function Le(e,a,t,n=t){if(e.phase!=="playing")return{state:e,ok:!1,reason:"not-playing"};if(a.id!=null?e.used.some(f=>f.id===a.id):e.used.some(f=>f.label.toLowerCase()===a.label.toLowerCase()))return{state:e,ok:!1,reason:"duplicate"};let c=F(e,t);if(c<=0)return{state:e,ok:!1,reason:"late"};let l=$(e),p=l.turn,s=l.players[p],g=null;a.tier>=5&&s.hearts<l.cfg.maxHearts?(s.hearts++,g="bonus"):a.tier===4&&s.hearts<l.cfg.startHearts&&(s.hearts++,g="restored"),s.answers++,s.depth+=ce[a.tier]||0;let u=null;a.tier===1?(s.sips++,u="sip"):a.tier===4?u="give":a.tier>=5&&(u="all",l.players.forEach((f,B)=>{B!==p&&!f.out&&f.sips++})),(!s.best||a.tier>s.best.tier)&&(s.best={label:a.label,tier:a.tier}),l.used.push({id:a.id??null,label:a.label,tier:a.tier,by:p}),l.turn=Pe(l,p);let d=l.sizes[de(l)];return d&&l.used.filter(f=>f.id!=null).length>=d?(l.phase="cleared",l.players.forEach(f=>{f.out||f.sips++}),l.clock={left:0,since:null}):l.clock={left:Math.max(c,l.cfg.floorMs),since:n},{state:l,ok:!0,heart:g,drink:u,by:p}}function xe(e,a){if(e.phase!=="playing"||F(e,a)>0)return e;let t=$(e),n=t.players[t.turn];n.hearts=Math.max(0,n.hearts-1),n.sips+=ue,n.hearts===0&&(n.out=!0),t.last={type:"pop",player:t.turn,out:n.out},t.clock={left:0,since:null};let o=t.players.filter(l=>!l.out),c=t.players.length===1;return o.length<=(c?0:1)?(t.phase="over",t.winner=c?null:t.players.indexOf(o[0])):(t.phase="popped",t.turn=Pe(t,t.turn)),t}function Re(e){if(e.phase!=="popped"&&e.phase!=="cleared")return e;let a=$(e);return a.phase="intro",a.round++,a.catPos++,a.used=[],a.clock={left:a.cfg.clockMs,since:null},a}function he(e,a){if(e.clock.since==null)return e;let t=$(e);return t.clock={left:F(e,a),since:null},t}function pe(e,a){if(e.phase!=="playing"||e.clock.since!=null)return e;let t=$(e);return t.clock={left:e.clock.left,since:a},t}var qa={saint:"st"};function z(e){return String(e??"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g," and ").replace(/['’`]/g,"").replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(Boolean).map(a=>qa[a]||a)}function De(e){return e.length>4&&e.endsWith("ies")?e.slice(0,-3)+"y":e.length>4&&/(ch|sh|ss|x|o)es$/.test(e)?e.slice(0,-2):e.length>3&&e.endsWith("s")&&!/(ss|us|is)$/.test(e)?e.slice(0,-1):e}var me=e=>e!==""&&"aeiou".includes(e),ge=e=>e!==""&&"iey".includes(e);function Fe(e){let a=String(e).replace(/[^a-z]/g,"");if(!a)return"";a=a.replace(/^(kn|gn|pn|wr|ps)/,n=>n[1]).replace(/^x/,"s").replace(/^wh/,"w");let t="";for(let n=0;n<a.length;n++){let o=a[n],c=a[n-1]||"",l=a[n+1]||"",p=a[n+2]||"";if(o===c&&o!=="c")continue;let s="";switch(o){case"a":case"e":case"i":case"o":case"u":n===0&&(s="A");break;case"b":c==="m"&&n===a.length-1||(s="B");break;case"c":l==="h"?(s=p==="r"?"K":"X",n++):l==="i"&&p==="a"?s="X":ge(l)?s="S":s="K";break;case"d":l==="g"&&ge(p)?(s="J",n++):s="T";break;case"g":if(l==="h"&&!me(p)){n++;break}if(l==="n"&&n+2>=a.length)break;s=ge(l)&&c!=="g"?"J":"K";break;case"h":me(l)&&!"csptg".includes(c||"-")&&(s="H");break;case"k":c!=="c"&&(s="K");break;case"p":l==="h"?(s="F",n++):s="P";break;case"q":s="K";break;case"s":l==="h"?(s="X",n++):l==="i"&&(p==="o"||p==="a")?s="X":s="S";break;case"t":l==="h"?(s="0",n++):l==="i"&&(p==="o"||p==="a")?s="X":s="T";break;case"v":s="F";break;case"w":case"y":me(l)&&(s=o.toUpperCase());break;case"x":s="KS";break;case"z":s="S";break;default:s=o.toUpperCase()}t+=s}return t}function Za(e,a){if(e===a)return 0;if(!e.length)return a.length;if(!a.length)return e.length;let t=new Array(a.length+1),n=new Array(a.length+1);for(let o=0;o<=a.length;o++)t[o]=o;for(let o=1;o<=e.length;o++){n[0]=o;for(let c=1;c<=a.length;c++){let l=e.charCodeAt(o-1)===a.charCodeAt(c-1)?0:1;n[c]=Math.min(t[c]+1,n[c-1]+1,t[c-1]+l)}[t,n]=[n,t]}return t[a.length]}var He=(e,a)=>{let t=Math.max(e.length,a.length);return t?1-Za(e,a)/t:0},_a=.82,Qa=.05,Xa=4,et=5;function Ge(e){let a=new Map,t=[],n=[],o=1;for(let l of e)for(let p of[l.name,...l.aliases||[]]){let s=z(p);if(s.length>1&&s[0]==="the"&&(s=s.slice(1)),!s.length)continue;let u=s.map(De).join("");if(a.has(u)){a.get(u)!==l.id&&n.push({form:p,key:u,a:a.get(u),b:l.id});continue}a.set(u,l.id),t.push({id:l.id,key:u,ph:Fe(u)}),o=Math.max(o,s.length)}let c=new Set;for(let l of t)for(let p of t)if(p.key.length>l.key.length&&p.key.startsWith(l.key)){c.add(l.key);break}return{exact:a,forms:t,open:c,maxWords:o,collisions:n}}function V(e,a,{fuzzy:t=!0}={}){if(!e||!a.length)return null;let n=a.map(De),o=n.length,c=Math.min(e.maxWords+2,7);for(let u=0;u<o;u++)for(let d=Math.min(c,o-u);d>=1;d--){let f=n.slice(u,u+d).join(""),B=e.exact.get(f);if(B!==void 0)return{id:B,kind:"exact",score:1,start:u,end:u+d,open:u+d===o&&e.open.has(f)}}if(!t)return null;let l=new Map,p=Math.max(0,o-6);for(let u=p;u<o;u++)for(let d=1;d<=Math.min(c,o-u);d++){let f=n.slice(u,u+d).join("");if(f.length<Xa)continue;let B=Fe(f);for(let k of e.forms){if(k.key.length<et||Math.abs(k.key.length-f.length)>3)continue;let C=He(f,k.key),x=C;if(B.length>=2&&k.ph.length>=2&&(x=Math.max(C,.55*He(B,k.ph)+.45*C)),x<.6)continue;let I=l.get(k.id);(!I||x>I.score)&&l.set(k.id,{score:x,start:u,end:u+d})}}let s=null,g=0;for(let[u,d]of l)!s||d.score>s.score?(s&&(g=Math.max(g,s.score)),s={id:u,...d}):g=Math.max(g,d.score);return!s||s.score<_a||s.score-g<Qa?null:{id:s.id,kind:"fuzzy",score:s.score,start:s.start,end:s.end,open:!1}}var fe={exact:250,open:900,fuzzy:800},U=class{constructor(a=null){this.index=a,this.results=new Map,this.consumed=new Map,this.pending=null,this.heard="",this.miss=null,this.lastHeardAt=-1/0}setIndex(a){this.index=a,this.flush()}flush(){for(let[a,t]of this.results)this.#e(a,t.alts[0].length);this.results.clear(),this.pending=null,this.heard="",this.miss=null}ignore({key:a,alternatives:t}){this.#e(a,z(t?.[0]).length),this.results.delete(a),this.pending?.key===a&&(this.pending=null)}onResult({key:a,alternatives:t,isFinal:n},o){let c=(t||[]).map(z).filter(l=>l.length);c.length&&(this.results.set(a,{alts:c,isFinal:!!n}),this.lastHeardAt=o,this.#a(a,o))}poll(a){if(this.pending&&a>=this.pending.due){let t=this.pending;return this.pending=null,t}return null}consume(a,t){this.#e(a.key,a.end),this.pending?.key===a.key&&(this.pending=null);for(let n of this.results.keys()){if(this.pending)break;this.#a(n,t)}}#e(a,t){this.consumed.set(a,Math.max(this.consumed.get(a)||0,t))}#a(a,t){let n=this.results.get(a);if(!n||this.pending&&this.pending.key!==a)return;let o=this.consumed.get(a)||0,c=null;for(let p of n.alts){let s=Math.max(o,p.length-12),g=p.slice(s);if(!g.length)continue;let u=V(this.index,g);if(!u)continue;(!c||u.kind==="exact"&&c.kind!=="exact"||u.kind===c.kind&&u.score>c.score)&&(c={...u,start:u.start+s,end:u.end+s,text:g.slice(u.start,u.end).join(" ")})}let l=n.alts[0].slice(o);if(this.heard=l.join(" "),c){let s=this.pending&&this.pending.id===c.id?this.pending.since:t,g=c.kind==="fuzzy"?fe.fuzzy:c.open?fe.open:fe.exact;this.pending={id:c.id,kind:c.kind,key:a,end:c.end,text:c.text,since:s,due:n.isFinal?t:s+g},this.miss=null;return}this.pending=null,n.isFinal&&l.length&&(this.miss={text:l.join(" "),at:t},this.#e(a,n.alts[0].length))}};function We({onResult:e,onState:a,lang:t="en-US"}){let n=typeof window<"u"&&(window.SpeechRecognition||window.webkitSpeechRecognition),o=null,c=0,l=!1,p=!0,s=0,g=0,u=null,d={supported:!!n,state:"idle",lastError:"",results:0,sessions:0,lastText:"",fellBack:!1};function f(k){d.state=k,a?.(k,d)}function B(){clearTimeout(u);let k=++c;d.sessions++;try{o=new n,o.lang=t,o.continuous=p,o.interimResults=!0,o.maxAlternatives=3,o.onstart=()=>{k===c&&(s=Date.now(),f("listening"))},o.onresult=C=>{if(k===c){g=0;for(let x=C.resultIndex;x<C.results.length;x++){let I=C.results[x],ie=[];for(let se=0;se<I.length;se++)ie.push(I[se].transcript||"");d.results++,d.lastText=ie[0]||"",e?.({key:`${k}:${x}`,alternatives:ie,isFinal:!!I.isFinal})}}},o.onerror=C=>{k===c&&(d.lastError=C.error||"unknown",(C.error==="not-allowed"||C.error==="service-not-allowed")&&(l=!1,f("blocked")))},o.onend=()=>{if(k===c){if(!l){d.state!=="blocked"&&f("idle");return}if(g=Date.now()-s<1500?g+1:0,g>8)if(p)p=!1,d.fellBack=!0,g=0;else{l=!1,f("stopped");return}u=setTimeout(B,Math.min(150*g,1500))}},s=Date.now(),o.start(),d.state!=="listening"&&f("starting")}catch(C){d.lastError=String(C?.message||C),l=!1,f("stopped")}}return{info:d,get supported(){return d.supported},setContinuous(k){p=!!k,d.fellBack=!1},get continuous(){return p},start(){n&&(l=!0,g=0,d.lastError="",this.halt(),B())},stop(){l=!1,this.halt(),f("idle")},halt(){clearTimeout(u),c++;try{o?.abort()}catch{}o=null}}}function Ee(){let e=null,a=!1;function t(n,o,c="sine",l=.15,p=0,s=0){if(!(!a||!e))try{let g=e.currentTime+p,u=e.createOscillator(),d=e.createGain();u.type=c,u.frequency.setValueAtTime(n,g),s&&u.frequency.exponentialRampToValueAtTime(s,g+o),d.gain.setValueAtTime(l,g),d.gain.exponentialRampToValueAtTime(1e-4,g+o),u.connect(d).connect(e.destination),u.start(g),u.stop(g+o+.02)}catch{}}return{enable(n){if(a=!!n,!!a)try{e=e||new(window.AudioContext||window.webkitAudioContext),e.state==="suspended"&&e.resume().catch(()=>{})}catch{a=!1}},good(n=1){let o=[0,523,587,659,784,880][n]||523;t(o,.12,"triangle",.18),t(o*1.5,.18,"triangle",.16,.09),n>=4&&t(o*2,.3,"triangle",.14,.2)},bad(){t(180,.22,"sawtooth",.12,0,120)},tick(){t(1100,.04,"square",.05)},boom(){t(140,.5,"sawtooth",.25,0,40),t(90,.7,"square",.15,.02,30)}}}var Ne=`
+<script>(()=>{var Za={clockMs:3e4,floorMs:8e3,startHearts:3,maxHearts:6},ce=["","Plankton","Schooler","Rare","Deep cut","One in a krillion"],ue=[0,100,300,600,850,1e3],de=2,K=e=>JSON.parse(JSON.stringify(e));function xe({names:e,categories:a,settings:t={}}){let n={...Za,...t};return{cfg:n,phase:"intro",round:1,players:e.map(o=>({name:o,hearts:n.startHearts,out:!1,answers:0,best:null,depth:0,sips:0})),turn:0,queue:a.map(o=>o.id),sizes:Object.fromEntries(a.map(o=>[o.id,o.size])),catPos:0,used:[],clock:{left:n.clockMs,since:null},last:null,winner:null}}var he=e=>e.queue[e.catPos%e.queue.length],G=(e,a)=>e.clock.since==null?e.clock.left:e.clock.left-(a-e.clock.since);function Re(e,a){let t=e.players.length;for(let n=1;n<=t;n++){let o=(a+n)%t;if(!e.players[o].out)return o}return a}function He(e,a){if(e.phase!=="intro")return e;let t=K(e);return t.phase="playing",t.clock={left:t.cfg.clockMs,since:a},t}function De(e,a,t,n=t){if(e.phase!=="playing")return{state:e,ok:!1,reason:"not-playing"};if(a.id!=null?e.used.some(p=>p.id===a.id):e.used.some(p=>p.label.toLowerCase()===a.label.toLowerCase()))return{state:e,ok:!1,reason:"duplicate"};let u=G(e,t);if(u<=0)return{state:e,ok:!1,reason:"late"};let l=K(e),f=l.turn,i=l.players[f],m=null;a.tier>=5&&i.hearts<l.cfg.maxHearts?(i.hearts++,m="bonus"):a.tier===4&&i.hearts<l.cfg.startHearts&&(i.hearts++,m="restored"),i.answers++,i.depth+=ue[a.tier]||0;let c=null;a.tier===1?(i.sips++,c="sip"):a.tier===4?c="give":a.tier>=5&&(c="all",l.players.forEach((p,M)=>{M!==f&&!p.out&&p.sips++})),(!i.best||a.tier>i.best.tier)&&(i.best={label:a.label,tier:a.tier}),l.used.push({id:a.id??null,label:a.label,tier:a.tier,by:f}),l.turn=Re(l,f);let h=l.sizes[he(l)];return h&&l.used.filter(p=>p.id!=null).length>=h?(l.phase="cleared",l.players.forEach(p=>{p.out||p.sips++}),l.clock={left:0,since:null}):l.clock={left:Math.max(u,l.cfg.floorMs),since:n},{state:l,ok:!0,heart:m,drink:c,by:f}}function Fe(e,a){if(e.phase!=="playing"||G(e,a)>0)return e;let t=K(e),n=t.players[t.turn];n.hearts=Math.max(0,n.hearts-1),n.sips+=de,n.hearts===0&&(n.out=!0),t.last={type:"pop",player:t.turn,out:n.out},t.clock={left:0,since:null};let o=t.players.filter(l=>!l.out),u=t.players.length===1;return o.length<=(u?0:1)?(t.phase="over",t.winner=u?null:t.players.indexOf(o[0])):(t.phase="popped",t.turn=Re(t,t.turn)),t}function Ge(e){if(e.phase!=="popped"&&e.phase!=="cleared")return e;let a=K(e);return a.phase="intro",a.round++,a.catPos++,a.used=[],a.clock={left:a.cfg.clockMs,since:null},a}function pe(e,a){if(e.clock.since==null)return e;let t=K(e);return t.clock={left:G(e,a),since:null},t}function me(e,a){if(e.phase!=="playing"||e.clock.since!=null)return e;let t=K(e);return t.clock={left:e.clock.left,since:a},t}var _a={saint:"st"};function W(e){return String(e??"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g," and ").replace(/['’`]/g,"").replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(Boolean).map(a=>_a[a]||a)}function V(e){return e.length>4&&e.endsWith("ies")?e.slice(0,-3)+"y":e.length>4&&/(ch|sh|ss|x|o)es$/.test(e)?e.slice(0,-2):e.length>3&&e.endsWith("s")&&!/(ss|us|is)$/.test(e)?e.slice(0,-1):e}var ge=e=>e!==""&&"aeiou".includes(e),fe=e=>e!==""&&"iey".includes(e);function Ne(e){let a=String(e).replace(/[^a-z]/g,"");if(!a)return"";a=a.replace(/^(kn|gn|pn|wr|ps)/,n=>n[1]).replace(/^x/,"s").replace(/^wh/,"w");let t="";for(let n=0;n<a.length;n++){let o=a[n],u=a[n-1]||"",l=a[n+1]||"",f=a[n+2]||"";if(o===u&&o!=="c")continue;let i="";switch(o){case"a":case"e":case"i":case"o":case"u":n===0&&(i="A");break;case"b":u==="m"&&n===a.length-1||(i="B");break;case"c":l==="h"?(i=f==="r"?"K":"X",n++):l==="i"&&f==="a"?i="X":fe(l)?i="S":i="K";break;case"d":l==="g"&&fe(f)?(i="J",n++):i="T";break;case"g":if(l==="h"&&!ge(f)){n++;break}if(l==="n"&&n+2>=a.length)break;i=fe(l)&&u!=="g"?"J":"K";break;case"h":ge(l)&&!"csptg".includes(u||"-")&&(i="H");break;case"k":u!=="c"&&(i="K");break;case"p":l==="h"?(i="F",n++):i="P";break;case"q":i="K";break;case"s":l==="h"?(i="X",n++):l==="i"&&(f==="o"||f==="a")?i="X":i="S";break;case"t":l==="h"?(i="0",n++):l==="i"&&(f==="o"||f==="a")?i="X":i="T";break;case"v":i="F";break;case"w":case"y":ge(l)&&(i=o.toUpperCase());break;case"x":i="KS";break;case"z":i="S";break;default:i=o.toUpperCase()}t+=i}return t}function Qa(e,a){if(e===a)return 0;if(!e.length)return a.length;if(!a.length)return e.length;let t=new Array(a.length+1),n=new Array(a.length+1);for(let o=0;o<=a.length;o++)t[o]=o;for(let o=1;o<=e.length;o++){n[0]=o;for(let u=1;u<=a.length;u++){let l=e.charCodeAt(o-1)===a.charCodeAt(u-1)?0:1;n[u]=Math.min(t[u]+1,n[u-1]+1,t[u-1]+l)}[t,n]=[n,t]}return t[a.length]}var We=(e,a)=>{let t=Math.max(e.length,a.length);return t?1-Qa(e,a)/t:0},Xa=.82,et=.05,at=4,tt=5,nt=new Set(`a an the um uh er hmm i im ill its it is that thats this what whats who how why
+  dont know no nope yes yeah yep ok okay oh my god wait hold on hang hey siri come hurry up go going
+  pass skip ready start stop pause undo time out turn your my me you we us everyone everybody else
+  said say says saying already been done one two three in of to for and or so like just maybe think thought
+  name something thing kind
+  drink drinks drinking sip sips shot shots cheers chug finish beer
+  good nice fair count counts counted type typed phone listening heard
+  krillion plankton schooler rare deep cut puffer pop popped life lives depth
+  bro dude lol damn nah ah ha`.split(/\s+/).filter(Boolean).flatMap(e=>[e,V(e)])),Ee=new Set(`hurry up, drink up, shut up, give up, time up, times up, whats up, speak up, wake up, hang up, listen up,
+  hold up, get up, next up, youre up, your up, im up, whos up, is up, up next, up to, up now,
+  go go, lets go, let go, your go, my go, you go, i go, to go, gotta go, go on, go ahead, go again, go first, go next, go now,
+  a life, one life, extra life, last life, lost life, lose life, loses life, my life, your life, for life, real life, no life, life back, life left, life lost,
+  a shot, take shot, takes shot, do shot, shot shot, another shot`.split(",").map(e=>e.trim().split(/\s+/).map(V).join(" ")));function Ie(e,a=[]){let t=new Set([...nt,...a,...a.map(V)]),n=new Map,o=[],u=[],l=1;for(let i of e)for(let m of[i.name,...i.aliases||[]]){let c=W(m);if(c.length>1&&c[0]==="the"&&(c=c.slice(1)),!c.length)continue;let p=c.map(V).join("");if(n.has(p)){n.get(p)!==i.id&&u.push({form:m,key:p,a:n.get(p),b:i.id});continue}n.set(p,i.id),o.push({id:i.id,key:p,ph:Ne(p)}),l=Math.max(l,c.length)}let f=new Set;for(let i of o)for(let m of o)if(m.key.length>i.key.length&&m.key.startsWith(i.key)){f.add(i.key);break}return{exact:n,forms:o,open:f,maxWords:l,collisions:u,chatter:t}}function Z(e,a,{fuzzy:t=!0}={}){if(!e||!a.length)return null;let n=a.map(V),o=n.length,u=Math.min(e.maxWords+2,7);for(let c=0;c<o;c++)for(let h=Math.min(u,o-c);h>=1;h--){let p=n.slice(c,c+h).join(""),M=e.exact.get(p);if(M!==void 0){if(h===1&&(c>0&&Ee.has(`${n[c-1]} ${p}`)||c+1<o&&Ee.has(`${p} ${n[c+1]}`)))continue;let S=c+h===o?p:n.slice(c).join(""),y=S===p?e.open.has(p):e.forms.some(P=>P.key.length>S.length&&P.key.startsWith(S));return{id:M,kind:"exact",score:1,start:c,end:c+h,open:y}}}if(!t)return null;let l=new Map,f=Math.max(0,o-6);for(let c=f;c<o;c++)for(let h=1;h<=Math.min(u,o-c);h++){let p=n.slice(c,c+h);if(p.every(y=>e.chatter.has(y)))continue;let M=p.join("");if(M.length<at)continue;let S=Ne(M);for(let y of e.forms){if(y.key.length<tt||Math.abs(y.key.length-M.length)>3)continue;let P=We(M,y.key),D=P;if(S.length>=2&&y.ph.length>=2&&(D=Math.max(P,.55*We(S,y.ph)+.45*P)),D<.6)continue;let z=l.get(y.id);(!z||D>z.score)&&l.set(y.id,{score:D,start:c,end:c+h})}}let i=null,m=0;for(let[c,h]of l)!i||h.score>i.score?(i&&(m=Math.max(m,i.score)),i={id:c,...h}):m=Math.max(m,h.score);return!i||i.score<Xa||i.score-m<et?null:{id:i.id,kind:"fuzzy",score:i.score,start:i.start,end:i.end,open:!1}}var be={exact:250,open:900,fuzzy:800},_=class{constructor(a=null){this.index=a,this.results=new Map,this.consumed=new Map,this.pending=null,this.heard="",this.miss=null,this.lastHeardAt=-1/0}setIndex(a){this.index=a,this.flush()}flush(){for(let[a,t]of this.results)this.#e(a,t.alts[0].length);this.results.clear(),this.pending=null,this.heard="",this.miss=null}ignore({key:a,alternatives:t}){this.#e(a,W(t?.[0]).length),this.results.delete(a),this.pending?.key===a&&(this.pending=null)}onResult({key:a,alternatives:t,isFinal:n},o){let u=(t||[]).map(W).filter(l=>l.length);u.length&&(this.results.set(a,{alts:u,isFinal:!!n}),this.lastHeardAt=o,this.#a(a,o))}poll(a){if(this.pending&&a>=this.pending.due){let t=this.pending;return this.pending=null,t}return null}consume(a,t){this.#e(a.key,a.end),this.pending?.key===a.key&&(this.pending=null);for(let n of this.results.keys()){if(this.pending)break;this.#a(n,t)}}#e(a,t){this.consumed.set(a,Math.max(this.consumed.get(a)||0,t))}#a(a,t){let n=this.results.get(a);if(!n||this.pending&&this.pending.key!==a)return;let o=this.consumed.get(a)||0,u=null;for(let f of n.alts){let i=Math.max(o,f.length-12),m=f.slice(i);if(!m.length)continue;let c=Z(this.index,m);if(!c)continue;(!u||c.kind==="exact"&&u.kind!=="exact"||c.kind===u.kind&&c.score>u.score)&&(u={...c,start:c.start+i,end:c.end+i,text:m.slice(c.start,c.end).join(" ")})}let l=n.alts[0].slice(o);if(this.heard=l.join(" "),u){let i=this.pending&&this.pending.id===u.id?this.pending.since:t,m=u.kind==="fuzzy"?be.fuzzy:u.open?be.open:be.exact;this.pending={id:u.id,kind:u.kind,key:a,end:u.end,text:u.text,since:i,due:n.isFinal?t:i+m},this.miss=null;return}this.pending=null,n.isFinal&&l.length&&(this.miss={text:l.join(" "),at:t},this.#e(a,n.alts[0].length))}};function $e({onResult:e,onState:a,lang:t="en-US"}){let n=typeof window<"u"&&(window.SpeechRecognition||window.webkitSpeechRecognition),o=null,u=0,l=!1,f=!0,i=0,m=0,c=null,h={supported:!!n,state:"idle",lastError:"",results:0,sessions:0,lastText:"",fellBack:!1};function p(S){h.state=S,a?.(S,h)}function M(){clearTimeout(c);let S=++u;h.sessions++;try{o=new n,o.lang=t,o.continuous=f,o.interimResults=!0,o.maxAlternatives=3,o.onstart=()=>{S===u&&(i=Date.now(),p("listening"))},o.onresult=y=>{if(S===u){m=0;for(let P=y.resultIndex;P<y.results.length;P++){let D=y.results[P],z=[];for(let le=0;le<D.length;le++)z.push(D[le].transcript||"");h.results++,h.lastText=z[0]||"",e?.({key:`${S}:${P}`,alternatives:z,isFinal:!!D.isFinal})}}},o.onerror=y=>{S===u&&(h.lastError=y.error||"unknown",(y.error==="not-allowed"||y.error==="service-not-allowed")&&(l=!1,p("blocked")))},o.onend=()=>{if(S===u){if(!l){h.state!=="blocked"&&p("idle");return}if(m=Date.now()-i<1500?m+1:0,m>8)if(f)f=!1,h.fellBack=!0,m=0;else{l=!1,p("stopped");return}c=setTimeout(M,Math.min(150*m,1500))}},i=Date.now(),o.start(),h.state!=="listening"&&p("starting")}catch(y){h.lastError=String(y?.message||y),l=!1,p("stopped")}}return{info:h,get supported(){return h.supported},setContinuous(S){f=!!S,h.fellBack=!1},get continuous(){return f},start(){n&&(l=!0,m=0,h.lastError="",this.halt(),M())},stop(){l=!1,this.halt(),p("idle")},halt(){clearTimeout(c),u++;try{o?.abort()}catch{}o=null}}}function ze(){let e=null,a=!1;function t(n,o,u="sine",l=.15,f=0,i=0){if(!(!a||!e))try{let m=e.currentTime+f,c=e.createOscillator(),h=e.createGain();c.type=u,c.frequency.setValueAtTime(n,m),i&&c.frequency.exponentialRampToValueAtTime(i,m+o),h.gain.setValueAtTime(l,m),h.gain.exponentialRampToValueAtTime(1e-4,m+o),c.connect(h).connect(e.destination),c.start(m),c.stop(m+o+.02)}catch{}}return{enable(n){if(a=!!n,!!a)try{e=e||new(window.AudioContext||window.webkitAudioContext),e.state==="suspended"&&e.resume().catch(()=>{})}catch{a=!1}},good(n=1){let o=[0,523,587,659,784,880][n]||523;t(o,.12,"triangle",.18),t(o*1.5,.18,"triangle",.16,.09),n>=4&&t(o*2,.3,"triangle",.14,.2)},bad(){t(180,.22,"sawtooth",.12,0,120)},tick(){t(1100,.04,"square",.05)},boom(){t(140,.5,"sawtooth",.25,0,40),t(90,.7,"square",.15,.02,30)}}}var Ke=`
 United States | usa, america, united states of america || Washington, D.C. | washington, washington dc, dc
 Canada || Ottawa
 Mexico || Mexico City
@@ -636,7 +674,7 @@ Marshall Islands || Majuro
 Kiribati || Tarawa | south tarawa
 Nauru || Yaren
 Tuvalu || Funafuti
-`;var Ie=`
+`;var Oe=`
 California
 Texas
 New York
@@ -687,7 +725,7 @@ Nebraska
 New Hampshire
 Rhode Island
 Delaware
-`,$e=`
+`,Ye=`
 Hydrogen
 Oxygen
 Carbon
@@ -806,7 +844,7 @@ Moscovium
 Livermorium
 Tennessine
 Oganesson
-`,ze=`
+`,je=`
 George Washington | washington
 Abraham Lincoln | lincoln, abe lincoln
 Donald Trump | trump
@@ -852,7 +890,7 @@ James Buchanan | buchanan
 Franklin Pierce | pierce
 Millard Fillmore | fillmore
 Chester A. Arthur | arthur, chester arthur
-`,Ke=`
+`,Je=`
 Los Angeles Lakers | lakers, la lakers
 Golden State Warriors | warriors, golden state
 Chicago Bulls | bulls
@@ -883,7 +921,7 @@ New Orleans Pelicans | pelicans
 Orlando Magic | magic
 Washington Wizards | wizards
 Charlotte Hornets | hornets
-`,Oe=`
+`,Ve=`
 Dallas Cowboys | cowboys
 Kansas City Chiefs | chiefs
 New England Patriots | patriots, pats
@@ -916,7 +954,7 @@ Indianapolis Colts | colts
 Tennessee Titans | titans
 Houston Texans | texans
 Jacksonville Jaguars | jaguars, jags
-`,Ye=`
+`,Ue=`
 Apple
 Banana
 Orange
@@ -997,7 +1035,7 @@ Bergamot
 Satsuma
 Tangelo
 Key lime
-`,je=`
+`,qe=`
 Carrot
 Broccoli
 Potato
@@ -1062,7 +1100,7 @@ Cassava | yuca
 Taro
 Acorn squash
 Spaghetti squash
-`,Je=`
+`,Ze=`
 Dog
 Cat
 Lion
@@ -1253,7 +1291,7 @@ Okapi
 Cassowary
 Quokka
 Axolotl
-`,Ve=`
+`,_e=`
 Toyota
 Ford
 Honda
@@ -1329,7 +1367,7 @@ Seat
 Tata
 Mahindra
 Holden
-`,Ue=`
+`,Qe=`
 Basketball
 Football | american football
 Soccer
@@ -1415,7 +1453,7 @@ Hurling
 Pentathlon
 Australian rules football | aussie rules
 Jai alai
-`;var qe=`
+`;var Xe=`
 Eggs | scrambled eggs, fried eggs
 Pancakes | flapjacks, hotcakes
 Bacon
@@ -1476,7 +1514,7 @@ Idli
 Natto
 Kedgeree
 Pan dulce
-`,Ze=`
+`,ea=`
 Pepperoni
 Cheese | extra cheese
 Mushrooms
@@ -1539,7 +1577,7 @@ Fig
 Squid | calamari
 Mac and cheese
 Nduja
-`,_e=`
+`,aa=`
 Vanilla
 Chocolate
 Strawberry
@@ -1611,7 +1649,7 @@ Bacon
 Durian
 Garlic
 Wasabi
-`,Qe=`
+`,ta=`
 Scrambled
 Fried
 Boiled
@@ -1651,7 +1689,7 @@ Sous vide
 Cloud eggs
 Century egg
 Curried
-`,Xe=`
+`,na=`
 Apple
 Tomato
 Strawberry
@@ -1709,7 +1747,7 @@ Harissa
 Gochujang
 Kimchi
 Chorizo
-`,ea=`
+`,oa=`
 Car
 Bike | bicycle
 Bus
@@ -1776,7 +1814,7 @@ Pedicab
 Cable car
 Soapbox car
 Handcar
-`,aa=`
+`,ra=`
 Phone
 TV | television
 Lamp
@@ -1848,7 +1886,7 @@ Vape
 Kindle | e reader
 Aquarium | fish tank
 Soldering iron
-`,ta=`
+`,ia=`
 Shirt
 Remote | tv remote, remote control
 Phone
@@ -1914,7 +1952,7 @@ Boots
 Intercom
 Pager
 Fax machine
-`,na=`
+`,sa=`
 Ice
 Ice cream
 Chocolate
@@ -1954,7 +1992,7 @@ Rubber
 Solder
 Wicked Witch | the wicked witch of the west
 Permafrost
-`,oa=`
+`,la=`
 Shoes
 Socks
 Gloves
@@ -2030,7 +2068,7 @@ Nunchucks
 Castanets
 Bongos
 Lovebirds
-`,ra=`
+`,ca=`
 Stamps
 Coins
 Cards | baseball cards, trading cards
@@ -2100,7 +2138,7 @@ Lunchboxes
 Matchbooks
 Typewriters
 Ticket stubs | tickets
-`,ia=`
+`,ua=`
 Money | cash, bills, dollars
 Credit card
 Drivers license | license
@@ -2133,7 +2171,7 @@ Fortune
 Lottery ticket
 Passport
 Note
-`,sa=`
+`,da=`
 Sand
 Shells | seashells
 Water | ocean, sea
@@ -2204,7 +2242,7 @@ Net
 Anchor
 Fishing rod
 Flag
-`,la=`
+`,ha=`
 Tent
 Sleeping bag
 Flashlight
@@ -2275,7 +2313,7 @@ Mallet
 GPS
 RV | camper
 Radio
-`,ca=`
+`,pa=`
 Spiders
 Heights
 Snakes
@@ -2348,7 +2386,7 @@ Buttons
 Friday the 13th | the number 13
 Cotton balls
 Long words
-`,ua=`
+`,ma=`
 Parrot
 Eye patch
 Treasure | buried treasure
@@ -2415,7 +2453,7 @@ Galleon
 Privateer
 Cabin boy
 Striped shirt
-`,da=`
+`,ga=`
 Police officer | police, cop
 Firefighter | fireman
 Nurse
@@ -2479,7 +2517,7 @@ TSA agent
 Exterminator
 Casino dealer | dealer
 Mascot
-`,ha=`
+`,fa=`
 Turtle
 Snail
 Crab
@@ -2510,7 +2548,7 @@ Periwinkle
 Krill
 Cowrie
 Chiton
-`,pa=`
+`,ba=`
 Soccer
 Basketball
 Football | american football
@@ -2566,7 +2604,7 @@ Goalball
 Floorball
 Bandy
 Shinty
-`,ma=`
+`,ya=`
 Ballet
 Hip hop
 Salsa
@@ -2645,7 +2683,7 @@ Kathak
 Bharatanatyam
 Kizomba
 Butoh
-`,ga=`
+`,ka=`
 Monopoly
 Chess
 Scrabble
@@ -2719,7 +2757,7 @@ Mysterium
 Shogi
 Twilight Imperium
 Hi Ho Cherry-O
-`,fa=`
+`,Sa=`
 Toy Story
 Frozen
 Shrek
@@ -2860,7 +2898,7 @@ The Triplets of Belleville
 Loving Vincent
 Mary and Max
 Marcel the Shell with Shoes On | marcel the shell
-`,ba=`
+`,wa=`
 Batman
 Superman
 Spider-Man
@@ -2991,7 +3029,7 @@ Power Girl
 Vixen
 Black Bolt
 Sentry
-`,ya=`
+`,Ca=`
 Friends
 The Office
 Seinfeld
@@ -3121,19 +3159,19 @@ Gavin and Stacey
 Absolutely Fabulous | ab fab
 Only Fools and Horses
 Fleabag
-`;function nt(e,a){let t=e/a;return t<.3?1:t<.55?2:t<.77?3:t<.92?4:5}var ot=e=>e?e.split(",").map(a=>a.trim()).filter(Boolean):[];function be(e){let[a,t]=e.split("|").map(n=>n.trim());return{name:a,aliases:ot(t)}}function q(e){return e.map((a,t)=>({id:t,name:a.name,aliases:a.aliases,tier:nt(t,e.length)}))}var Sa=e=>e.split(`
-`).map(a=>a.trim()).filter(Boolean),m=e=>q(Sa(e).map(be)),wa=Sa(Ne).map(e=>e.split("||").map(a=>a.trim())),ka=wa.map(e=>be(e[0])),rt=new Set(`Egypt, South Africa, Kenya, Nigeria, Morocco, Ethiopia, Ghana, Algeria, Libya, Tunisia, Sudan, Somalia,
+`;function it(e,a){let t=e/a;return t<.3?1:t<.55?2:t<.77?3:t<.92?4:5}var st=e=>e?e.split(",").map(a=>a.trim()).filter(Boolean):[];function ye(e){let[a,t]=e.split("|").map(n=>n.trim());return{name:a,aliases:st(t)}}function Q(e){return e.map((a,t)=>({id:t,name:a.name,aliases:a.aliases,tier:it(t,e.length)}))}var Ma=e=>e.split(`
+`).map(a=>a.trim()).filter(Boolean),g=e=>Q(Ma(e).map(ye)),Ta=Ma(Ke).map(e=>e.split("||").map(a=>a.trim())),va=Ta.map(e=>ye(e[0])),lt=new Set(`Egypt, South Africa, Kenya, Nigeria, Morocco, Ethiopia, Ghana, Algeria, Libya, Tunisia, Sudan, Somalia,
 Uganda, Tanzania, Zimbabwe, Madagascar, Senegal, Cameroon, Ivory Coast, DR Congo, Angola, Mozambique, Zambia, Rwanda, Mali,
 Niger, Chad, Botswana, Namibia, Malawi, Liberia, Sierra Leone, Togo, Benin, Burkina Faso, Guinea, Gabon, Republic of the Congo,
 South Sudan, Eritrea, Djibouti, Burundi, Lesotho, Eswatini, Mauritania, Mauritius, Gambia, Central African Republic,
-Equatorial Guinea, Guinea-Bissau, Cape Verde, Seychelles, Comoros, Sao Tome and Principe`.split(",").map(e=>e.trim())),P=[{id:"breakfast",prompt:"Breakfast food",answers:m(qe)},{id:"wheels",prompt:"Thing with wheels",answers:m(ea)},{id:"fears",prompt:"Something people are afraid of",answers:m(ca)},{id:"pizza",prompt:"Pizza topping",answers:m(Ze)},{id:"pairs",prompt:"Thing that comes in pairs",answers:m(oa)},{id:"pirates",prompt:"Something to do with pirates",answers:m(ua)},{id:"plugIn",prompt:"Thing you plug in",answers:m(aa)},{id:"iceCream",prompt:"Ice cream flavor",answers:m(_e)},{id:"beach",prompt:"Thing you find at a beach",answers:m(sa)},{id:"uniforms",prompt:"Job with a uniform",answers:m(da)},{id:"redFood",prompt:"Food that\u2019s red",answers:m(Xe)},{id:"buttons",prompt:"Thing that has buttons",answers:m(ta)},{id:"collect",prompt:"Thing people collect",answers:m(ra)},{id:"eggWays",prompt:"Way to cook an egg",answers:m(Qe)},{id:"camping",prompt:"Thing you take camping",answers:m(la)},{id:"melts",prompt:"Thing that melts",answers:m(na)},{id:"wallet",prompt:"Thing kept in a wallet",answers:m(ia)},{id:"shells",prompt:"Animal with a shell",answers:m(ha)},{id:"ballSports",prompt:"Sport played with a ball",answers:m(pa)},{id:"dances",prompt:"Kind of dance",answers:m(ma)},{id:"boardGames",prompt:"Board game",answers:m(ga)},{id:"animated",prompt:"Animated movie",answers:m(fa)},{id:"superheroes",prompt:"Superhero",answers:m(ba)},{id:"sitcoms",prompt:"TV sitcom",answers:m(ya)},{id:"animals",prompt:"Animal",answers:m(Je)},{id:"fruits",prompt:"Fruit",answers:m(Ye)},{id:"vegetables",prompt:"Vegetable",answers:m(je)},{id:"sports",prompt:"Sport",answers:m(Ue)},{id:"cars",prompt:"Car brand",answers:m(Ve)},{id:"countries",prompt:"Country",answers:q(ka)},{id:"africa",prompt:"Country in Africa",answers:q(ka.filter(e=>rt.has(e.name)))},{id:"capitals",prompt:"Capital city",answers:q(wa.map(e=>be(e[1])))},{id:"states",prompt:"US state",answers:m(Ie)},{id:"nba",prompt:"NBA team",answers:m(Ke)},{id:"nfl",prompt:"NFL team",answers:m(Oe)},{id:"presidents",prompt:"US president",answers:m(ze)},{id:"elements",prompt:"Chemical element",answers:m($e)}];var i=e=>document.getElementById(e),S=e=>String(e).replace(/[&<>"']/g,a=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[a]),L=()=>performance.now(),it=e=>e.replace(/\b[a-z]/g,a=>a.toUpperCase()),G=(e,a)=>`${e} ${a}${e===1?"":"s"}`,Z=e=>`${e.toLocaleString("en-US")}m`;function La(e){if(/^something\b/i.test(e))return`Name ${e[0].toLowerCase()}${e.slice(1)}`;let a=e.split(" ")[0],t=a.length>1&&a===a.toUpperCase();return`Name ${/^(NBA|NFL)\b/.test(e)||!/^US\b/.test(e)&&/^[aeiou]/i.test(e)?"an":"a"} ${t?e:e[0].toLowerCase()+e.slice(1)}`}var st=["....S...S...S...",".....YYYYYYY....",".S.YYYYOYYYYY.S.","...YYOYYYYYYYY..","O.YYYYYYYOYWKY..","OOYYYYYYYYYWKYY.","OOYYOYYYYYYYYYPP","O.YYYYWWWWWWYYPP","...YWWWWWWWWWY..",".S.WWWWWWWWWW.S.",".....WWWWWWW....","....S...S...S..."],Ca={Y:"#f6c945",O:"#d98a1e",W:"#fff1c2",K:"#0a1428",S:"#ffffff",P:"#ff8fa3"},xa=`<svg viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">${st.map((e,a)=>[...e].map((t,n)=>Ca[t]?`<rect x="${n}" y="${a}" width="1" height="1" fill="${Ca[t]}"/>`:"").join("")).join("")}</svg>`;for(let e of document.querySelectorAll(".puffer"))e.innerHTML=xa;var _=new URLSearchParams(location.search).get("dev")==="fast",va=_?500:3500,Ra=_?600:3200,lt=1500,ct=300,Ha=10,Ma=["#ffd84d","#7fd1ff","#ff9ec0","#8ce0a0","#ffa24d","#c3a6ff","#5fe0d0","#ff8573","#d3e65c","#e9e2d5"],O=e=>Ma[e%Ma.length],Da="krillion-drinking.v1",ut=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1,h={names:["",""],clock:30,lives:3,sound:!ut,continuous:!0,off:[]};try{Object.assign(h,JSON.parse(localStorage.getItem(Da))||{})}catch{}(!Array.isArray(h.names)||!h.names.length)&&(h.names=["",""]);Array.isArray(h.off)||(h.off=[]);h.off=h.off.filter(e=>P.some(a=>a.id===e));var N=()=>{try{localStorage.setItem(Da,JSON.stringify(h))}catch{}},v="setup",r=null,M=null,Fa=[],E=[],A=!1,Ta=0,R=0,T=!1,w=!1,K=null,Q=0,Ga="",J=null,W=null,X=null,Ba=0,ye={},y=new U,Y=Ee(),b=We({onResult:yt,onState:ja}),Wa='<svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h2v1h1V0h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1H0V1h1z"/></svg>',dt=Wa.replace("<svg",'<svg class="lost"');function ke(e,a=e){let t=Math.max(e,a),n="";for(let o=0;o<t;o++)n+=o<e?Wa:dt;return`<span class="lives-row" role="img" aria-label="${G(e,"life").replace("lifes","lives")}">${n}</span>`}function te(e){for(let a of["setup","play","over"])i(a).hidden=a!==e;window.scrollTo(0,0)}function Se(e){i("app").style.setProperty("--seat",e||"#5fd8ff")}function H(e,a=""){let t=i("overlay");t.hidden=!e,t.className=`overlay${a?` is-${a}`:""}`,t.innerHTML=e||""}function Ea(e,a){e.textContent=a,e.style.setProperty("--len",Math.max(5,a.length))}function we(){i("players").innerHTML=h.names.map((e,a)=>`
+Equatorial Guinea, Guinea-Bissau, Cape Verde, Seychelles, Comoros, Sao Tome and Principe`.split(",").map(e=>e.trim())),A=[{id:"breakfast",prompt:"Breakfast food",answers:g(Xe)},{id:"wheels",prompt:"Thing with wheels",answers:g(oa)},{id:"fears",prompt:"Something people are afraid of",answers:g(pa)},{id:"pizza",prompt:"Pizza topping",answers:g(ea)},{id:"pairs",prompt:"Thing that comes in pairs",answers:g(la)},{id:"pirates",prompt:"Something to do with pirates",answers:g(ma)},{id:"plugIn",prompt:"Thing you plug in",answers:g(ra)},{id:"iceCream",prompt:"Ice cream flavor",answers:g(aa)},{id:"beach",prompt:"Thing you find at a beach",answers:g(da)},{id:"uniforms",prompt:"Job with a uniform",answers:g(ga)},{id:"redFood",prompt:"Food that\u2019s red",answers:g(na)},{id:"buttons",prompt:"Thing that has buttons",answers:g(ia)},{id:"collect",prompt:"Thing people collect",answers:g(ca)},{id:"eggWays",prompt:"Way to cook an egg",answers:g(ta)},{id:"camping",prompt:"Thing you take camping",answers:g(ha)},{id:"melts",prompt:"Thing that melts",answers:g(sa)},{id:"wallet",prompt:"Thing kept in a wallet",answers:g(ua)},{id:"shells",prompt:"Animal with a shell",answers:g(fa)},{id:"ballSports",prompt:"Sport played with a ball",answers:g(ba)},{id:"dances",prompt:"Kind of dance",answers:g(ya)},{id:"boardGames",prompt:"Board game",answers:g(ka)},{id:"animated",prompt:"Animated movie",answers:g(Sa)},{id:"superheroes",prompt:"Superhero",answers:g(wa)},{id:"sitcoms",prompt:"TV sitcom",answers:g(Ca)},{id:"animals",prompt:"Animal",answers:g(Ze)},{id:"fruits",prompt:"Fruit",answers:g(Ue)},{id:"vegetables",prompt:"Vegetable",answers:g(qe)},{id:"sports",prompt:"Sport",answers:g(Qe)},{id:"cars",prompt:"Car brand",answers:g(_e)},{id:"countries",prompt:"Country",answers:Q(va)},{id:"africa",prompt:"Country in Africa",answers:Q(va.filter(e=>lt.has(e.name)))},{id:"capitals",prompt:"Capital city",answers:Q(Ta.map(e=>ye(e[1])))},{id:"states",prompt:"US state",answers:g(Oe)},{id:"nba",prompt:"NBA team",answers:g(Je)},{id:"nfl",prompt:"NFL team",answers:g(Ve)},{id:"presidents",prompt:"US president",answers:g(je)},{id:"elements",prompt:"Chemical element",answers:g(Ye)}];var s=e=>document.getElementById(e),w=e=>String(e).replace(/[&<>"']/g,a=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[a]),x=()=>performance.now(),ct=e=>e.replace(/\b[a-z]/g,a=>a.toUpperCase()),E=(e,a)=>`${e} ${a}${e===1?"":"s"}`,U=e=>`${e.toLocaleString("en-US")}m`;function Se(e){if(/^something\b/i.test(e))return`Name ${e[0].toLowerCase()}${e.slice(1)}`;let a=e.split(" ")[0],t=a.length>1&&a===a.toUpperCase();return`Name ${/^(NBA|NFL)\b/.test(e)||!/^US\b/.test(e)&&/^[aeiou]/i.test(e)?"an":"a"} ${t?e:e[0].toLowerCase()+e.slice(1)}`}var ut=["....S...S...S...",".....YYYYYYY....",".S.YYYYOYYYYY.S.","...YYOYYYYYYYY..","O.YYYYYYYOYWKY..","OOYYYYYYYYYWKYY.","OOYYOYYYYYYYYYPP","O.YYYYWWWWWWYYPP","...YWWWWWWWWWY..",".S.WWWWWWWWWW.S.",".....WWWWWWW....","....S...S...S..."],Ba={Y:"#f6c945",O:"#d98a1e",W:"#fff1c2",K:"#0a1428",S:"#ffffff",P:"#ff8fa3"},Da=`<svg viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">${ut.map((e,a)=>[...e].map((t,n)=>Ba[t]?`<rect x="${n}" y="${a}" width="1" height="1" fill="${Ba[t]}"/>`:"").join("")).join("")}</svg>`;for(let e of document.querySelectorAll(".puffer"))e.innerHTML=Da;var X=new URLSearchParams(location.search).get("dev")==="fast",Pa=X?500:3500,Fa=X?600:3200,dt=1500,ht=300,we=10,Aa=["#ffd84d","#7fd1ff","#ff9ec0","#8ce0a0","#ffa24d","#c3a6ff","#5fe0d0","#ff8573","#d3e65c","#e9e2d5"],Y=e=>Aa[e%Aa.length],Ga="krillion-drinking.v1",Wa=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1,d={names:["",""],clock:30,lives:3,sound:!Wa,continuous:!0,off:[]};try{let e=JSON.parse(localStorage.getItem(Ga));if(e&&typeof e=="object")for(let a of Object.keys(d))Object.prototype.hasOwnProperty.call(e,a)&&(d[a]=e[a])}catch{}(!Array.isArray(d.names)||!d.names.length)&&(d.names=["",""]);d.names=d.names.slice(0,we).map(e=>typeof e=="string"?e.slice(0,14):"");[20,30,45].includes(d.clock)||(d.clock=30);[2,3,5].includes(d.lives)||(d.lives=3);typeof d.sound!="boolean"&&(d.sound=!Wa);typeof d.continuous!="boolean"&&(d.continuous=!0);Array.isArray(d.off)||(d.off=[]);d.off=[...new Set(d.off)].filter(e=>A.some(a=>a.id===e));d.off.length>=A.length&&(d.off=[]);var $=()=>{try{localStorage.setItem(Ga,JSON.stringify(d))}catch{}},v="setup",r=null,T=null,Ea=[],I=[],L=!1,La=0,R=0,B=!1,C=!1,O=null,ee=0,Na="",q=null,N=null,ae=null,xa=0,ke={},k=new _,j=ze(),b=$e({onResult:St,onState:Va}),Ce='<svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h2v1h1V0h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1H0V1h1z"/></svg>',pt=Ce.replace("<svg",'<svg class="lost"');function ve(e,a=e){let t=Math.max(e,a),n="";for(let o=0;o<t;o++)n+=o<e?Ce:pt;return`<span class="lives-row" role="img" aria-label="${E(e,"life").replace("lifes","lives")}">${n}</span>`}function oe(e){for(let a of["setup","play","over"])s(a).hidden=a!==e;document.querySelector('meta[name="theme-color"]')?.setAttribute("content",e==="setup"?"#5aa9e6":"#14407a"),window.scrollTo(0,0)}function Me(e){s("app").style.setProperty("--seat",e||"#5fd8ff")}function H(e,a=""){let t=s("overlay");t.hidden=!e,t.className=`overlay${a?` is-${a}`:""}`,t.innerHTML=e||""}function Ia(e,a){e.textContent=a,e.style.setProperty("--len",Math.max(5,a.length))}function Te(){s("players").innerHTML=d.names.map((e,a)=>`
     <li>
-      <span class="swatch" style="background:${O(a)}" aria-hidden="true">${a+1}</span>
+      <span class="swatch" style="background:${Y(a)}" aria-hidden="true">${a+1}</span>
       <label class="sr" for="p${a}">Player ${a+1} name</label>
-      <input id="p${a}" data-i="${a}" type="text" value="${S(e)}" placeholder="Player ${a+1}" maxlength="14" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false">
-      <button type="button" class="x" data-rm="${a}" aria-label="Remove player ${a+1}"${h.names.length<=1?" disabled":""}>&times;</button>
-    </li>`).join(""),i("addPlayer").hidden=h.names.length>=Ha}function ne(){i("cats").innerHTML=P.map(e=>`
-    <button type="button" class="check" data-cat="${e.id}" aria-pressed="${!h.off.includes(e.id)}"><i aria-hidden="true"></i><span>${S(e.prompt)}</span><small>${e.answers.length}</small></button>`).join(""),i("catCount").textContent=`${P.length-h.off.length} of ${P.length}`}function Na(){for(let e of document.querySelectorAll(".seg")){let a=String(h[e.dataset.opt]);for(let t of e.children)t.setAttribute("aria-pressed",String(t.dataset.val===a))}}function Ia(){Se(""),we(),ne(),Na(),i("supportNote").textContent=b.supported?"Allow the microphone when your browser asks.":"This browser can\u2019t listen for speech, so answers are typed. For voice, open this page in Safari or Chrome."}i("players").addEventListener("input",e=>{let a=e.target.dataset.i;a!=null&&(h.names[+a]=e.target.value,N())});i("players").addEventListener("click",e=>{let a=e.target.closest("[data-rm]");!a||h.names.length<=1||(h.names.splice(+a.dataset.rm,1),N(),we())});i("addPlayer").addEventListener("click",()=>{h.names.length>=Ha||(h.names.push(""),N(),we(),i(`p${h.names.length-1}`).focus())});i("cats").addEventListener("click",e=>{let a=e.target.closest("[data-cat]");if(!a)return;let t=a.dataset.cat;h.off.includes(t)?h.off=h.off.filter(n=>n!==t):h.off.length<P.length-1&&h.off.push(t),N(),ne()});i("catsAll").addEventListener("click",()=>{h.off=[],N(),ne()});i("catsNone").addEventListener("click",()=>{h.off=P.slice(1).map(e=>e.id),N(),ne()});i("options").addEventListener("click",e=>{let a=e.target.closest(".seg button");if(!a)return;let t=a.parentElement.dataset.opt;h[t]=a.dataset.val==="true"?!0:a.dataset.val==="false"?!1:Number(a.dataset.val),N(),Na()});i("startBtn").addEventListener("click",$a);function $a(){if(Fa=h.names.map((e,a)=>e.trim()||`Player ${a+1}`),Y.enable(h.sound),Te(),!b.supported){w=!0,ae();return}w=!1,b.setContinuous(h.continuous),b.start(),v="miccheck",ee(),clearTimeout(X),X=setTimeout(()=>{v==="miccheck"&&ee(!0)},7e3)}function ee(e=!1){let a=b.info.state;if(a==="blocked"||a==="stopped"){let t=window.claude?"This preview can\u2019t use the microphone. Voice works on the hosted copy of the game.":a==="blocked"?"This page isn\u2019t allowed to use the microphone. Allow it for this site in your browser, then try again.":"Listening stopped unexpectedly.";H(`<div class="card">
+      <input id="p${a}" data-i="${a}" type="text" value="${w(e)}" placeholder="Player ${a+1}" maxlength="14" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false">
+      <button type="button" class="x" data-rm="${a}" aria-label="Remove player ${a+1}"${d.names.length<=1?" disabled":""}>&times;</button>
+    </li>`).join(""),s("addPlayer").hidden=d.names.length>=we}function re(){s("cats").innerHTML=A.map(e=>`
+    <button type="button" class="check" data-cat="${e.id}" aria-pressed="${!d.off.includes(e.id)}"><i aria-hidden="true"></i><span>${w(e.prompt)}</span><small>${e.answers.length}</small></button>`).join(""),s("catCount").textContent=`${A.length-d.off.length} of ${A.length}`}function $a(){for(let e of document.querySelectorAll(".seg")){let a=String(d[e.dataset.opt]);for(let t of e.children)t.setAttribute("aria-pressed",String(t.dataset.val===a))}}function za(){Me(""),Te(),re(),$a(),s("supportNote").textContent=b.supported?"Allow the microphone when your browser asks.":"This browser can\u2019t listen for speech, so answers are typed. For voice, open this page in Safari or Chrome."}s("players").addEventListener("input",e=>{let a=e.target.dataset.i;a!=null&&(d.names[+a]=e.target.value,$())});s("players").addEventListener("click",e=>{let a=e.target.closest("[data-rm]");!a||d.names.length<=1||(d.names.splice(+a.dataset.rm,1),$(),Te())});s("addPlayer").addEventListener("click",()=>{d.names.length>=we||(d.names.push(""),$(),Te(),s(`p${d.names.length-1}`).focus())});s("cats").addEventListener("click",e=>{let a=e.target.closest("[data-cat]");if(!a)return;let t=a.dataset.cat;d.off.includes(t)?d.off=d.off.filter(n=>n!==t):d.off.length<A.length-1&&d.off.push(t),$(),re()});s("catsAll").addEventListener("click",()=>{d.off=[],$(),re()});s("catsNone").addEventListener("click",()=>{d.off=A.slice(1).map(e=>e.id),$(),re()});s("options").addEventListener("click",e=>{let a=e.target.closest(".seg button");if(!a)return;let t=a.parentElement.dataset.opt;d[t]=a.dataset.val==="true"?!0:a.dataset.val==="false"?!1:Number(a.dataset.val),$(),$a()});s("startBtn").addEventListener("click",Ka);function Ka(){if(Ea=d.names.map((e,a)=>e.trim()||`Player ${a+1}`),j.enable(d.sound),Le(),!b.supported){C=!0,ne();return}C=!1,b.setContinuous(d.continuous),b.start(),v="miccheck",te(),clearTimeout(ae),ae=setTimeout(()=>{v==="miccheck"&&te(!0)},7e3)}function te(e=!1){let a=b.info.state;if(a==="blocked"||a==="stopped"){let t=window.claude?"This preview can\u2019t use the microphone. Voice works on the hosted copy of the game.":a==="blocked"?"This page isn\u2019t allowed to use the microphone. Allow it for this site in your browser, then try again.":"Listening stopped unexpectedly.";H(`<div class="card">
       <h2 class="card-title">The mic is off</h2>
       <p>${t} You can also play by typing answers.</p>
       <button type="button" class="btn fill big" data-act="retryMic">Try again</button>
@@ -3147,25 +3185,25 @@ Equatorial Guinea, Guinea-Bissau, Cape Verde, Seychelles, Comoros, Sao Tome and 
     <button type="button" class="btn${e?" fill":""}" data-act="skipCheck">Start without the check</button>
     ${e?'<button type="button" class="btn" data-act="typeMode">Play by typing</button>':""}
     <button type="button" class="btn" data-act="cancelStart">Back</button>
-  </div>`,"plain")}function ht(e){let a=e.slice();for(let t=a.length-1;t>0;t--){let n=Math.floor(Math.random()*(t+1));[a[t],a[n]]=[a[n],a[t]]}return a}function ae(){clearTimeout(X);let e=P.filter(t=>!h.off.includes(t.id)),a=ht(e.length?e:P).map(t=>({id:t.id,size:t.answers.length}));r=Be({names:Fa,categories:a,settings:{clockMs:_?5e3:h.clock*1e3,floorMs:_?2500:8e3,startHearts:h.lives,maxHearts:Math.max(6,h.lives+1)}}),E=[],A=!1,T=!1,M=null,K=null,v="play",i("pauseLayer").hidden=!0,te("play"),Ka(L())}function za(){let e=de(r);if(M&&M.id===e)return;let a=P.find(t=>t.id===e);ye[e]=ye[e]||Ge(a.answers),M={...a,index:ye[e]},y.setIndex(M.index)}function Ka(e){za(),y.flush(),!w&&r.round>1&&b.info.results===Ba&&b.info.state!=="blocked"&&b.start(),Ba=b.info.results,ve(),R=e+va,re();let a=r.players[r.turn];D(),H(`<div class="card">
+  </div>`,"plain")}function mt(e){let a=e.slice();for(let t=a.length-1;t>0;t--){let n=Math.floor(Math.random()*(t+1));[a[t],a[n]]=[a[n],a[t]]}return a}function ne(){clearTimeout(ae);let e=A.filter(t=>!d.off.includes(t.id)),a=mt(e.length?e:A).map(t=>({id:t.id,size:t.answers.length}));r=xe({names:Ea,categories:a,settings:{clockMs:X?5e3:d.clock*1e3,floorMs:X?2500:8e3,startHearts:d.lives,maxHearts:Math.max(6,d.lives+1)}}),I=[],L=!1,B=!1,T=null,O=null,v="play",s("pauseLayer").hidden=!0,oe("play"),Ya(x())}function Oa(){let e=he(r);if(T&&T.id===e)return;let a=A.find(t=>t.id===e);ke[e]=ke[e]||Ie(a.answers,W(Se(a.prompt))),T={...a,index:ke[e]},k.setIndex(T.index)}function Ya(e){Oa(),k.flush(),!C&&r.round>1&&b.info.results===xa&&b.info.state!=="blocked"&&b.start(),xa=b.info.results,Pe(),R=e+Pa,se();let a=r.players[r.turn];F(),H(`<div class="card">
     <p class="kicker">Round ${r.round}</p>
-    <h2 class="ask">${S(La(M.prompt))}</h2>
-    <p class="line"><span class="chip" style="background:${O(r.turn)}">${S(a.name)}</span> dives first</p>
-    <div class="count" id="count">${Math.ceil(va/1e3)}</div>
+    <h2 class="ask">${w(Se(T.prompt))}</h2>
+    <p class="line"><span class="chip" style="background:${Y(r.turn)}">${w(a.name)}</span> dives first</p>
+    <div class="count" id="count">${Math.ceil(Pa/1e3)}</div>
     <button type="button" class="btn" data-act="skipIntro">Start now</button>
-  </div>`)}function pt(e){r=Ae(r,e),y.flush(),H(""),J=null,D(),w&&i("typeInput").focus()}function Oa(e,a,t){let n=JSON.parse(JSON.stringify(e));n.clock={left:t==="out"?n.cfg.floorMs:Math.max(F(e,a),1e3),since:null},E.push(n),E.length>12&&E.shift()}function Ce(e,a,t,n=null){let o=r,c=o.clock.since==null?a:Math.max(a,o.clock.since),l=Le(o,e,c,t);if(!l.ok)return l.reason;Oa(o,c,"answer"),r=l.state,K={id:e.id,t,key:n},y.miss=null,Y.good(e.tier);let p=l.heart==="bonus"?"<b>+1 life</b>":l.heart==="restored"?"<b>life back</b>":"",s={sip:"take a sip",give:"hand out a sip",all:"everyone else drinks"}[l.drink];return oe(`<span>${S(o.players[l.by].name)}:</span><b>${S(e.label)}</b><span class="rar t${e.tier}">${le[e.tier]} \xB7 ${Z(ce[e.tier])}</span>${s?`<b class="call">${s}</b>`:""}${p}`,e.tier>=4?4500:2800),J=null,D(),r.phase==="cleared"&&(R=t+Ra,H(`<div class="card"><p class="kicker">Round ${r.round}</p><h2 class="card-title">Clean sweep</h2><p class="line">Every answer said. Nobody loses a life. Cheers, everybody drinks.</p></div>`)),!0}function mt(e,a){let t=M.answers[e.id];if(r.used.some(n=>n.id===t.id)){K&&K.id===t.id&&K.key===e.key&&a-K.t<2500||(Y.bad(),oe(`Already said: <b>${S(t.name)}</b><b class="call">sip</b>`,2600)),y.consume(e,a);return}Ce({id:t.id,label:t.name,tier:t.tier},e.since-ct,a,e.key),y.consume(e,a)}function gt(e){let a=r;if(r=xe(r,e),r===a)return;Oa(a,e,"out"),Y.boom(),ve(),re();let t=r.last.player,n=r.players[t];R=e+Ra,D(),H(`<div class="card">
-    <span class="puffer big">${xa}</span>
+  </div>`)}function gt(e){r=He(r,e),k.flush(),H(""),q=null,F(),C&&s("typeInput").focus()}function ja(e,a,t){let n=JSON.parse(JSON.stringify(e));n.clock={left:t==="out"?n.cfg.floorMs:Math.max(G(e,a),1e3),since:null},I.push(n),I.length>12&&I.shift()}function Be(e,a,t,n=null){let o=r,u=o.clock.since==null?a:Math.max(a,o.clock.since),l=De(o,e,u,t);if(!l.ok)return l.reason;ja(o,u,"answer"),r=l.state,O={id:e.id,t,key:n},k.miss=null,j.good(e.tier);let f=l.heart==="bonus"?"<b>+1 life</b>":l.heart==="restored"?"<b>life back</b>":"",i={sip:"take a sip",give:"hand out a sip",all:"everyone else drinks"}[l.drink];return ie(`<span>${w(o.players[l.by].name)}:</span><b>${w(e.label)}</b><span class="rar t${e.tier}">${ce[e.tier]} \xB7 ${U(ue[e.tier])}</span>${i?`<b class="call">${i}</b>`:""}${f}`,e.tier>=4?4500:2800),q=null,F(),r.phase==="cleared"&&(R=t+Fa,H(`<div class="card"><p class="kicker">Round ${r.round}</p><h2 class="card-title">Clean sweep</h2><p class="line">Every answer said. Nobody loses a life. Cheers, everybody drinks.</p></div>`)),!0}function ft(e,a){let t=T.answers[e.id];if(r.used.some(n=>n.id===t.id)){O&&O.id===t.id&&O.key===e.key&&a-O.t<2500||(j.bad(),ie(`Already said: <b>${w(t.name)}</b><b class="call">sip</b>`,2600)),k.consume(e,a);return}Be({id:t.id,label:t.name,tier:t.tier},e.since-ht,a,e.key),k.consume(e,a)}function bt(e){let a=r;if(r=Fe(r,e),r===a)return;ja(a,e,"out"),j.boom(),Pe(),se();let t=r.last.player,n=r.players[t];R=e+Fa,F(),H(`<div class="card">
+    <span class="puffer big">${Da}</span>
     <h2 class="card-title">Pop!</h2>
-    <p class="line"><span class="chip" style="background:${O(t)}">${S(n.name)}</span> ${n.out?"is out. Finish your drink.":`drinks ${ue} and loses a life`}</p>
-    <div class="lives big">${ke(n.hearts,r.cfg.startHearts)}</div>
-  </div>`,"dark")}function ft(){if(v!=="play"||!r||A)return;let e=L();if(Q&&e>Q&&re(),r.phase==="intro"){let n=i("count");n&&(n.textContent=Math.max(1,Math.ceil((R-e)/1e3))),e>=R&&pt(e);return}if(r.phase==="popped"||r.phase==="cleared"){e>=R&&(r=Re(r),Ka(e));return}if(r.phase==="over"){e>=R&&vt();return}let a=y.poll(e);if(a&&mt(a,e),r.phase!=="playing")return;let t=F(r,e);if(t<=0&&!T&&!((y.pending||e-y.lastHeardAt<600)&&-t<lt)){gt(e);return}Ya(t),bt()}function Ya(e){let a=Math.max(e,0),t=Math.min(1,a/r.cfg.clockMs);i("fill").style.width=`${t*100}%`,i("clock").style.setProperty("--puff",(1-t).toFixed(3));let n=Math.ceil(a/1e3),o=r.phase==="playing"&&r.clock.since!=null;i("clock").className=`clock${o&&a<=5e3?" low":""}${o?"":" off"}`,n!==J&&(i("secs").textContent=n,J!==null&&o&&n<=5&&n>0&&Y.tick(),J=n)}function bt(){let e=y.miss;e&&Ga!==`miss:${e.at}`&&oe(`<span>Not on the list:</span><b>\u201C${S(e.text)}\u201D</b><button type="button" class="btn" data-act="countIt">Count it</button>`,6e3,`miss:${e.at}`);let a=!w&&b.info.state==="listening"&&y.heard?`\u201C${y.heard}\u201D`:"";i("live").textContent!==a&&(i("live").textContent=a)}function oe(e,a,t=""){let n=i("toast");n.innerHTML=e,n.hidden=!1,Q=L()+a,Ga=t}function re(){i("toast").hidden=!0,Q=0}function D(){if(!r||!M)return;let e=r.players[r.turn];Se(O(r.turn)),i("roundLabel").textContent=`Round ${r.round}`,i("prompt").textContent=La(M.prompt),Ea(i("who"),e.name),i("whoLives").innerHTML=ke(e.hearts,r.cfg.startHearts),i("whoDepth").textContent=`Depth ${Z(e.depth)}`,i("roster").innerHTML=r.players.map((a,t)=>`
-    <li class="${t===r.turn?"on":""}${a.out?" out":""}"><i style="background:${O(t)}" aria-hidden="true"></i><span>${S(a.name)}</span><span class="n">${a.out?"out":`${G(a.hearts,"life").replace("lifes","lives")} \xB7 ${Z(a.depth)}`}</span></li>`).join(""),i("used").innerHTML=r.used.length?`<span class="dim">Said:</span> ${r.used.map(a=>a.tier>=4?`<b>${S(a.label)}</b>`:S(a.label)).join(", ")}`:'<span class="dim">Nothing said yet this round.</span>',i("undoBtn").disabled=!E.length,i("typeBtn").hidden=w,i("typeForm").hidden=!(T||w),i("typeCancel").hidden=w,Ya(F(r,L())),ja()}function ja(){let e=w?"typing":b.info.state,a={listening:"Listening",starting:"Starting mic",blocked:"Mic blocked, tap",stopped:"Mic stopped, tap",idle:"Mic off, tap",typing:"Typing mode"}[e]||e;i("micBtn").dataset.state=e,i("micLabel").textContent=a,v==="miccheck"&&(e==="blocked"||e==="stopped")&&ee(),v==="play"&&r&&r.phase!=="over"&&!A&&(e==="blocked"||e==="stopped")&&j(!0,"The microphone stopped, so the game is paused. Resume turns it back on.",!0)}function yt(e){if(v==="miccheck"){let a=(e.alternatives[0]||"").trim(),t=i("micHeard");t&&(t.textContent=a?`\u201C${a}\u201D`:""),/\b(ready|start|begin|go)\b/i.test(e.alternatives.join(" "))&&(y.ignore(e),ae());return}v!=="play"||!r||(r.phase==="playing"&&!A&&!T?y.onResult(e,L()):y.ignore(e))}function j(e,a="",t=!1){if(v!=="play"||e===A)return;let n=L();A=e,e?(Ta=n,r.phase==="playing"&&(r=he(r,n)),i("pauseNote").textContent=a||"Nothing counts while the game is paused.",i("pauseTypeBtn").hidden=!t,Ct()):(R+=n-Ta,r.phase==="playing"&&!T&&(r=pe(r,n)),y.flush(),Te(),!w&&b.info.state!=="listening"&&b.info.state!=="starting"&&b.start()),i("pauseLayer").hidden=!A,D()}function kt(){if(!E.length||v!=="play")return;r=E.pop(),M=null,za(),T=!1,H(""),re();let e=r.used[r.used.length-1];A=!1,j(!0,`Went back one step. It is ${r.players[r.turn].name}\u2019s turn${e?`, after \u201C${e.label}\u201D`:""}.`)}function St(){w||T||r.phase!=="playing"||(T=!0,r=he(r,L()),i("typeNote").hidden=!0,D(),i("typeInput").value="",i("typeInput").focus())}function ve(){T&&(T=!1,r.phase==="playing"&&!A&&(r=pe(r,L())),y.flush()),i("typeInput").value="",i("typeNote").hidden=!0,i("typeForm").hidden=!w}function Pa(e){i("typeNote").innerHTML=e,i("typeNote").hidden=!1}function Ja(e){e===!0&&(T&&(T=!1,y.flush()),i("typeInput").value="",i("typeNote").hidden=!0,D(),w&&i("typeInput").focus())}function wt(){if(!r||r.phase!=="playing")return;let e=i("typeInput").value.trim();if(!e)return;let a=L(),t=V(M.index,z(e));if(!t){Pa(`<span>\u201C${S(e)}\u201D isn\u2019t on the list.</span><button type="button" class="btn" data-act="countTyped">Count it anyway</button>`);return}let n=M.answers[t.id],o=Ce({id:n.id,label:n.name,tier:n.tier},a,a);o==="duplicate"&&(Y.bad(),Pa(`<span>${S(n.name)} has already been said. Sip.</span>`)),Ja(o)}function Aa(e){let a=it(e.trim());if(!a||r.phase!=="playing")return;let t=L(),n=Ce({id:null,label:a,tier:2},t,t);n==="duplicate"&&oe(`Already said: <b>${S(a)}</b>`,2200),y.miss=null,Ja(n)}i("pauseBtn").addEventListener("click",()=>j(!0));i("resumeBtn").addEventListener("click",()=>j(!1));i("endBtn").addEventListener("click",()=>{b.stop(),Me()});i("pauseTypeBtn").addEventListener("click",()=>{w=!0,b.stop(),j(!1),i("typeInput").focus()});i("undoBtn").addEventListener("click",kt);i("typeBtn").addEventListener("click",St);i("typeCancel").addEventListener("click",()=>{ve(),D()});i("typeForm").addEventListener("submit",e=>{e.preventDefault(),wt()});i("micBtn").addEventListener("click",()=>{w||b.info.state!=="listening"&&b.start()});document.addEventListener("click",e=>{let a=e.target.closest("[data-act]")?.dataset.act;a&&(a==="skipIntro"&&r?.phase==="intro"?R=0:a==="skipCheck"?ae():a==="typeMode"?(b.stop(),w=!0,ae()):a==="retryMic"?(b.start(),ee()):a==="cancelStart"?(b.stop(),Me()):a==="countIt"&&y.miss?Aa(y.miss.text):a==="countTyped"&&Aa(i("typeInput").value))});function Ct(){let e=b.info;i("diag").textContent=[`speech supported: ${e.supported}`,`state: ${e.state}`,`mode: ${b.continuous?"always on":"phrase by phrase"}${e.fellBack?" (switched automatically)":""}`,`sessions started: ${e.sessions}`,`results received: ${e.results}`,`last error: ${e.lastError||"none"}`,`last heard: ${e.lastText||"nothing yet"}`,`sound: ${h.sound?"on":"off"}`,"build: 2026-11-28 06:43 UTC"].join(`
-`)}function vt(){v="over",b.stop(),H(""),Va();let e=r.players.length===1,a=r.winner!=null?r.players[r.winner]:null;Se(O(a?r.winner:0)),i("overLead").textContent=a?"Last one afloat":"Game over",Ea(i("overName"),a?a.name:G(r.players[0].answers,"answer")),i("overLine").textContent=a?`Won after ${G(r.round,"round")}. Everyone else drinks.`:`${r.players[0].name} lasted ${G(r.round,"round")}.`;let t=r.players.map((n,o)=>({p:n,i:o})).sort((n,o)=>(o.i===r.winner)-(n.i===r.winner)||o.p.depth-n.p.depth);i("standings").innerHTML=t.map(({p:n})=>`
+    <p class="line"><span class="chip" style="background:${Y(t)}">${w(n.name)}</span> ${n.out?"is out. Finish your drink.":`drinks ${de} and loses a life`}</p>
+    <div class="lives big">${ve(n.hearts,r.cfg.startHearts)}</div>
+  </div>`,"dark")}function yt(){if(v!=="play"||!r||L)return;let e=x();if(ee&&e>ee&&se(),r.phase==="intro"){let n=s("count");n&&(n.textContent=Math.max(1,Math.ceil((R-e)/1e3))),e>=R&&gt(e);return}if(r.phase==="popped"||r.phase==="cleared"){e>=R&&(r=Ge(r),Ya(e));return}if(r.phase==="over"){e>=R&&Tt();return}let a=k.poll(e);if(a&&ft(a,e),r.phase!=="playing")return;let t=G(r,e);if(t<=0&&!B&&!((k.pending||e-k.lastHeardAt<600)&&-t<dt)){bt(e);return}Ja(t),kt()}function Ja(e){let a=Math.max(e,0),t=Math.min(1,a/r.cfg.clockMs);s("fill").style.width=`${t*100}%`,s("clock").style.setProperty("--puff",(1-t).toFixed(3));let n=Math.ceil(a/1e3),o=r.phase==="playing"&&r.clock.since!=null;s("clock").className=`clock${o&&a<=5e3?" low":""}${o?"":" off"}`,n!==q&&(s("secs").textContent=n,q!==null&&o&&n<=5&&n>0&&j.tick(),q=n)}function kt(){let e=k.miss;e&&Na!==`miss:${e.at}`&&ie(`<span>Not on the list:</span><b>\u201C${w(e.text)}\u201D</b><button type="button" class="btn" data-act="countIt">Count it</button>`,6e3,`miss:${e.at}`);let a=!C&&b.info.state==="listening"&&k.heard?`\u201C${k.heard}\u201D`:"";s("live").textContent!==a&&(s("live").textContent=a)}function ie(e,a,t=""){let n=s("toast");n.innerHTML=e,n.hidden=!1,ee=x()+a,Na=t}function se(){s("toast").hidden=!0,ee=0}function F(){if(!r||!T)return;let e=r.players[r.turn];Me(Y(r.turn)),s("roundLabel").textContent=`Round ${r.round}`,s("prompt").textContent=Se(T.prompt),Ia(s("who"),e.name),s("whoLives").innerHTML=ve(e.hearts,r.cfg.startHearts),s("whoDepth").textContent=`Depth ${U(e.depth)}`,s("roster").innerHTML=r.players.map((a,t)=>`
+    <li class="${t===r.turn?"on":""}${a.out?" out":""}"><i style="background:${Y(t)}" aria-hidden="true"></i><span>${w(a.name)}</span><span class="n"${a.out?"":` aria-label="${E(a.hearts,"life").replace("lifes","lives")}, ${U(a.depth)} deep"`}>${a.out?"out":`${a.hearts}${Ce} ${U(a.depth)}`}</span></li>`).join(""),s("used").innerHTML=r.used.length?`<span class="dim">Said:</span> ${r.used.map(a=>a.tier>=4?`<b>${w(a.label)}</b>`:w(a.label)).join(", ")}`:'<span class="dim">Nothing said yet this round.</span>',s("undoBtn").disabled=!I.length,s("typeBtn").hidden=C,s("typeForm").hidden=!(B||C),s("typeCancel").hidden=C,Ja(G(r,x())),Va()}function Va(){let e=C?"typing":b.info.state,a={listening:"Listening",starting:"Starting mic",blocked:"Mic blocked, tap",stopped:"Mic stopped, tap",idle:"Mic off, tap",typing:"Typing mode"}[e]||e;s("micBtn").dataset.state=e,s("micLabel").textContent=a,v==="miccheck"&&(e==="blocked"||e==="stopped")&&te(),v==="play"&&r&&r.phase!=="over"&&!L&&(e==="blocked"||e==="stopped")&&J(!0,"The microphone stopped, so the game is paused. Resume turns it back on.",!0)}function St(e){if(v==="miccheck"){let a=(e.alternatives[0]||"").trim(),t=s("micHeard");t&&(t.textContent=a?`\u201C${a}\u201D`:""),/\b(ready|start|begin|go)\b/i.test(e.alternatives.join(" "))&&(k.ignore(e),ne());return}v!=="play"||!r||(r.phase==="playing"&&!L&&!B?k.onResult(e,x()):k.ignore(e))}function J(e,a="",t=!1){if(v!=="play"||e===L)return;let n=x();L=e,e?(La=n,r.phase==="playing"&&(r=pe(r,n)),s("pauseNote").textContent=a||"Nothing counts while the game is paused.",s("pauseTypeBtn").hidden=!t,Mt()):(R+=n-La,r.phase==="playing"&&!B&&(r=me(r,n)),k.flush(),Le(),!C&&b.info.state!=="listening"&&b.info.state!=="starting"&&b.start()),s("pauseLayer").hidden=!L,F()}function wt(){if(!I.length||v!=="play")return;r=I.pop(),T=null,Oa(),B=!1,H(""),se();let e=r.used[r.used.length-1];L=!1,J(!0,`Went back one step. It is ${r.players[r.turn].name}\u2019s turn${e?`, after \u201C${e.label}\u201D`:""}.`)}function Ct(){C||B||r.phase!=="playing"||(B=!0,r=pe(r,x()),s("typeNote").hidden=!0,F(),s("typeInput").value="",s("typeInput").focus())}function Pe(){B&&(B=!1,r.phase==="playing"&&!L&&(r=me(r,x())),k.flush()),s("typeInput").value="",s("typeNote").hidden=!0,s("typeForm").hidden=!C}function Ra(e){s("typeNote").innerHTML=e,s("typeNote").hidden=!1}function Ua(e){e===!0&&(B&&(B=!1,k.flush()),s("typeInput").value="",s("typeNote").hidden=!0,F(),C&&s("typeInput").focus())}function vt(){if(!r||r.phase!=="playing")return;let e=s("typeInput").value.trim();if(!e)return;let a=x(),t=Z(T.index,W(e));if(!t){Ra(`<span>\u201C${w(e)}\u201D isn\u2019t on the list.</span><button type="button" class="btn" data-act="countTyped">Count it anyway</button>`);return}let n=T.answers[t.id],o=Be({id:n.id,label:n.name,tier:n.tier},a,a);o==="duplicate"&&(j.bad(),Ra(`<span>${w(n.name)} has already been said. Sip.</span>`)),Ua(o)}function Ha(e){let a=ct(e.trim());if(!a||r.phase!=="playing")return;let t=x(),n=Be({id:null,label:a,tier:2},t,t);n==="duplicate"&&ie(`Already said: <b>${w(a)}</b>`,2200),k.miss=null,Ua(n)}s("pauseBtn").addEventListener("click",()=>J(!0));s("resumeBtn").addEventListener("click",()=>J(!1));s("endBtn").addEventListener("click",()=>{b.stop(),Ae()});s("pauseTypeBtn").addEventListener("click",()=>{C=!0,b.stop(),J(!1),s("typeInput").focus()});s("undoBtn").addEventListener("click",wt);s("typeBtn").addEventListener("click",Ct);s("typeCancel").addEventListener("click",()=>{Pe(),F()});s("typeForm").addEventListener("submit",e=>{e.preventDefault(),vt()});s("micBtn").addEventListener("click",()=>{C||b.info.state!=="listening"&&b.start()});document.addEventListener("click",e=>{let a=e.target.closest("[data-act]")?.dataset.act;a&&(a==="skipIntro"&&r?.phase==="intro"?R=0:a==="skipCheck"?ne():a==="typeMode"?(b.stop(),C=!0,ne()):a==="retryMic"?(b.start(),te()):a==="cancelStart"?(b.stop(),Ae()):a==="countIt"&&k.miss?Ha(k.miss.text):a==="countTyped"&&Ha(s("typeInput").value))});function Mt(){let e=b.info;s("diag").textContent=[`speech supported: ${e.supported}`,`state: ${e.state}`,`mode: ${b.continuous?"always on":"phrase by phrase"}${e.fellBack?" (switched automatically)":""}`,`sessions started: ${e.sessions}`,`results received: ${e.results}`,`last error: ${e.lastError||"none"}`,`last heard: ${e.lastText||"nothing yet"}`,`sound: ${d.sound?"on":"off"}`,"build: 2026-11-28 22:53 UTC"].join(`
+`)}function Tt(){v="over",b.stop(),H(""),qa();let e=r.players.length===1,a=r.winner!=null?r.players[r.winner]:null;Me(Y(a?r.winner:0)),s("overLead").textContent=a?"Last one afloat":"Game over",Ia(s("overName"),a?a.name:E(r.players[0].answers,"answer")),s("overLine").textContent=a?`Won after ${E(r.round,"round")}. Everyone else drinks.`:`${r.players[0].name} lasted ${E(r.round,"round")}.`;let t=r.players.map((n,o)=>({p:n,i:o})).sort((n,o)=>(o.i===r.winner)-(n.i===r.winner)||o.p.depth-n.p.depth);s("standings").innerHTML=t.map(({p:n})=>`
     <li>
-      <b>${S(n.name)}</b>
-      <span>${n.out||e?"out":`<span class="lives">${ke(n.hearts)}</span>`}</span>
-      <span class="meta">${Z(n.depth)} deep, ${G(n.answers,"answer")}, ${G(n.sips,"sip")}${n.best?`, rarest: <b>${S(n.best.label)}</b> (${le[n.best.tier].toLowerCase()})`:""}</span>
-    </li>`).join(""),te("over")}function Me(){clearTimeout(X),v="setup",r=null,A=!1,H(""),i("pauseLayer").hidden=!0,Va(),Ia(),te("setup")}i("againBtn").addEventListener("click",$a);i("changeBtn").addEventListener("click",Me);async function Te(){try{!W&&navigator.wakeLock&&(W=await navigator.wakeLock.request("screen"),W.addEventListener("release",()=>{W=null}))}catch{W=null}}function Va(){try{W?.release()}catch{}W=null}document.addEventListener("visibilitychange",()=>{document.hidden?v==="play"&&r&&r.phase!=="over"&&j(!0,"Paused because the screen was hidden."):v==="play"&&Te()});Ia();te("setup");setInterval(ft,50);})();
+      <b>${w(n.name)}</b>
+      <span>${n.out||e?"out":`<span class="lives">${ve(n.hearts)}</span>`}</span>
+      <span class="meta">${U(n.depth)} deep, ${E(n.answers,"answer")}, ${E(n.sips,"sip")}${n.best?`, rarest: <b>${w(n.best.label)}</b> (${ce[n.best.tier].toLowerCase()})`:""}</span>
+    </li>`).join(""),oe("over")}function Ae(){clearTimeout(ae),v="setup",r=null,L=!1,H(""),s("pauseLayer").hidden=!0,qa(),za(),oe("setup")}s("againBtn").addEventListener("click",Ka);s("changeBtn").addEventListener("click",Ae);async function Le(){try{!N&&navigator.wakeLock&&(N=await navigator.wakeLock.request("screen"),N.addEventListener("release",()=>{N=null}))}catch{N=null}}function qa(){try{N?.release()}catch{}N=null}document.addEventListener("visibilitychange",()=>{document.hidden?v==="play"&&r&&r.phase!=="over"&&J(!0,"Paused because the screen was hidden."):v==="play"&&Le()});za();oe("setup");setInterval(yt,50);})();
 </script>
 </body>
 </html>

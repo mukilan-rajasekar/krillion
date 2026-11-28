@@ -56,10 +56,21 @@ const colorOf = (i) => COLORS[i % COLORS.length];
 const STORE = 'krillion-drinking.v1';
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const prefs = { names: ['', ''], clock: 30, lives: 3, sound: !isIOS, continuous: true, off: [] };
-try { Object.assign(prefs, JSON.parse(localStorage.getItem(STORE)) || {}); } catch { /* fresh start */ }
+// Saved settings are only trusted as far as they make sense: anything odd
+// (an older version, a half-written save) falls back to the default.
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE));
+  if (saved && typeof saved === 'object') for (const k of Object.keys(prefs)) if (Object.prototype.hasOwnProperty.call(saved, k)) prefs[k] = saved[k];
+} catch { /* fresh start */ }
 if (!Array.isArray(prefs.names) || !prefs.names.length) prefs.names = ['', ''];
+prefs.names = prefs.names.slice(0, MAX_PLAYERS).map((n) => (typeof n === 'string' ? n.slice(0, 14) : ''));
+if (![20, 30, 45].includes(prefs.clock)) prefs.clock = 30;
+if (![2, 3, 5].includes(prefs.lives)) prefs.lives = 3;
+if (typeof prefs.sound !== 'boolean') prefs.sound = !isIOS;
+if (typeof prefs.continuous !== 'boolean') prefs.continuous = true;
 if (!Array.isArray(prefs.off)) prefs.off = [];
-prefs.off = prefs.off.filter((id) => CATEGORIES.some((c) => c.id === id));
+prefs.off = [...new Set(prefs.off)].filter((id) => CATEGORIES.some((c) => c.id === id));
+if (prefs.off.length >= CATEGORIES.length) prefs.off = [];
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(prefs)); } catch { /* not saved */ } };
 
 // ---------- state ----------
@@ -97,6 +108,8 @@ function lives(have, outOf = have) {
 
 function show(id) {
   for (const s of ['setup', 'play', 'over']) $(s).hidden = s !== id;
+  // the browser bar matches the sky on the setup screen and the water in play
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', id === 'setup' ? '#5aa9e6' : '#14407a');
   window.scrollTo(0, 0);
 }
 function seat(color) {
@@ -265,7 +278,7 @@ function setCategory() {
   const id = categoryId(game);
   if (cat && cat.id === id) return;
   const c = CATEGORIES.find((x) => x.id === id);
-  indexCache[id] = indexCache[id] || buildIndex(c.answers);
+  indexCache[id] = indexCache[id] || buildIndex(c.answers, words(ask(c.prompt)));
   cat = { ...c, index: indexCache[id] };
   listener.setIndex(cat.index);
 }
@@ -443,7 +456,7 @@ function renderPlay() {
   $('whoLives').innerHTML = lives(p.hearts, game.cfg.startHearts);
   $('whoDepth').textContent = `Depth ${metres(p.depth)}`;
   $('roster').innerHTML = game.players.map((q, i) => `
-    <li class="${i === game.turn ? 'on' : ''}${q.out ? ' out' : ''}"><i style="background:${colorOf(i)}" aria-hidden="true"></i><span>${esc(q.name)}</span><span class="n">${q.out ? 'out' : `${plural(q.hearts, 'life').replace('lifes', 'lives')} · ${metres(q.depth)}`}</span></li>`).join('');
+    <li class="${i === game.turn ? 'on' : ''}${q.out ? ' out' : ''}"><i style="background:${colorOf(i)}" aria-hidden="true"></i><span>${esc(q.name)}</span><span class="n"${q.out ? '' : ` aria-label="${plural(q.hearts, 'life').replace('lifes', 'lives')}, ${metres(q.depth)} deep"`}>${q.out ? 'out' : `${q.hearts}${HEART} ${metres(q.depth)}`}</span></li>`).join('');
   $('used').innerHTML = game.used.length
     ? `<span class="dim">Said:</span> ${game.used.map((u) => (u.tier >= 4 ? `<b>${esc(u.label)}</b>` : esc(u.label))).join(', ')}`
     : '<span class="dim">Nothing said yet this round.</span>';

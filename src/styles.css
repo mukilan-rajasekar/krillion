@@ -229,18 +229,42 @@ h1 { position: relative; z-index: 1; }
 .roster i { width: 1.1rem; height: 1.1rem; border: 2px solid var(--edge); flex: none; }
 .roster li.on { border-color: #fff; background: #17305a; }
 .roster li.out { opacity: 0.45; text-decoration: line-through; }
-.roster .n { font-variant-numeric: tabular-nums; font-weight: 500; color: var(--dim); }
+.roster .n { font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; }
+.roster .n svg { width: 0.75rem; height: 0.65rem; fill: var(--pink); margin: 0 0.35rem 0 0.1rem; }
+.roster span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 .typeform { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
 .typeform input { flex: 1; min-width: 8rem; min-height: 48px; padding: 0 0.8rem; background: var(--panel); border: 3px solid var(--line); border-radius: 0; box-shadow: 0 0 0 3px var(--edge); }
 .typeform .small { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; font-weight: 700; color: var(--ink); }
 
-.hostbar { display: flex; gap: 0.6rem; align-items: center; padding: 3px; }
+/* The type box and host buttons stay within reach, however long the roster is. */
+.dock {
+  position: sticky; bottom: 0; z-index: 4;
+  display: flex; flex-direction: column; gap: 0.7rem;
+  margin: 0 calc(-1 * var(--pad)) calc(-1.1rem); padding: 0.7rem calc(var(--pad) + 3px) calc(0.7rem + 3px);
+  background: #060c1a; border-top: 3px solid var(--edge);
+}
+.hostbar { display: flex; gap: 0.6rem; align-items: center; }
 .mic { margin-left: auto; border: 0; background: none; min-height: 46px; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; padding: 0 0.2rem; }
 .mic i { width: 12px; height: 12px; border: 2px solid var(--line); flex: none; }
 .mic[data-state="listening"] i { background: var(--line); animation: blink 1.4s steps(2, jump-none) infinite; }
 .mic[data-state="blocked"] span, .mic[data-state="stopped"] span, .mic[data-state="idle"] span { text-decoration: underline; text-underline-offset: 3px; }
 @keyframes blink { 50% { opacity: 0.3; } }
+
+/* A phone lying on its side: prompt and controls on the left, nameplate on the right. */
+@media (orientation: landscape) and (max-height: 540px) {
+  #play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(6, auto) 1fr auto; column-gap: 1.2rem; row-gap: 0.6rem; max-width: 60rem; align-content: start; }
+  #play > * { grid-column: 1; }
+  #play > .seat { grid-column: 2; grid-row: 1 / span 7; min-height: 0; align-self: start; position: sticky; top: 0.8rem; height: calc(100vh - 7rem); height: calc(100dvh - 7rem); }
+  #play > .dock { grid-column: 1 / -1; grid-row: 8; flex-direction: row; align-items: center; }
+  #play > .dock > * { flex: 1; }
+  #play .prompt { font-size: clamp(1.6rem, 5vw, 2.6rem); }
+  #play .clock { min-height: 48px; }
+  #play #secs { font-size: 1.9rem; }
+  .card { gap: 0.5rem; }
+  .card .count { font-size: 3rem; }
+  .card .puffer.big { width: 84px; }
+}
 
 /* ---------- full-screen moments ---------- */
 .overlay {

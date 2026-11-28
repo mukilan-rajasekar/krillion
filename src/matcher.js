@@ -125,12 +125,37 @@ const FUZZY_MARGIN = 0.05; // and how far ahead of the runner-up
 const MIN_FUZZY_HEARD = 4; // short fragments must match exactly
 const MIN_FUZZY_ANSWER = 5; // short answers (Chad, Peru, tin) must match exactly
 
+// Things a table says that are not answers. A phrase made only of these words
+// can still be an exact answer ("Cheers", "Up"), but is never stretched into a
+// near-miss: "cheers" is not Cherry and "I don't know" is not Donut.
+const CHATTER = new Set(`a an the um uh er hmm i im ill its it is that thats this what whats who how why
+  dont know no nope yes yeah yep ok okay oh my god wait hold on hang hey siri come hurry up go going
+  pass skip ready start stop pause undo time out turn your my me you we us everyone everybody else
+  said say says saying already been done one two three in of to for and or so like just maybe think thought
+  name something thing kind
+  drink drinks drinking sip sips shot shots cheers chug finish beer
+  good nice fair count counts counted type typed phone listening heard
+  krillion plankton schooler rare deep cut puffer pop popped life lives depth
+  bro dude lol damn nah ah ha`.split(/\s+/).filter(Boolean).flatMap((w) => [w, stem(w)]));
+
+// Everyday phrases that happen to end or start with a one-word answer ("Up",
+// "Go", "Life", "shot"). Inside one of these the word is not an answer, so
+// "time's up" does not hand the player the film Up. Said on its own it still counts.
+const IDIOMS = new Set(`hurry up, drink up, shut up, give up, time up, times up, whats up, speak up, wake up, hang up, listen up,
+  hold up, get up, next up, youre up, your up, im up, whos up, is up, up next, up to, up now,
+  go go, lets go, let go, your go, my go, you go, i go, to go, gotta go, go on, go ahead, go again, go first, go next, go now,
+  a life, one life, extra life, last life, lost life, lose life, loses life, my life, your life, for life, real life, no life, life back, life left, life lost,
+  a shot, take shot, takes shot, do shot, shot shot, another shot`.split(',').map((p) => p.trim().split(/\s+/).map(stem).join(' ')));
+
 /**
  * answers: [{ id, name, aliases: [] }]
  * Each spoken form is reduced to a "key": stemmed words joined with no spaces,
  * so "sea horses", "seahorse" and "Sea Horse" are all the same key.
  */
-export function buildIndex(answers) {
+export function buildIndex(answers, ignore = []) {
+  // `ignore`: extra words that must never be stretched into a near-miss, such
+  // as the words of the prompt itself ("name a car brand" is not Acura).
+  const chatter = new Set([...CHATTER, ...ignore, ...ignore.map(stem)]);
   const exact = new Map();
   const forms = [];
   const collisions = [];
@@ -160,7 +185,7 @@ export function buildIndex(answers) {
       if (g.key.length > f.key.length && g.key.startsWith(f.key)) { open.add(f.key); break; }
     }
   }
-  return { exact, forms, open, maxWords, collisions };
+  return { exact, forms, open, maxWords, collisions, chatter };
 }
 
 /**
@@ -181,7 +206,12 @@ export function findMatch(index, heardWords, { fuzzy = true } = {}) {
       const key = st.slice(s, s + len).join('');
       const id = index.exact.get(key);
       if (id !== undefined) {
-        return { id, kind: 'exact', score: 1, start: s, end: s + len, open: s + len === n && index.open.has(key) };
+        if (len === 1 && ((s > 0 && IDIOMS.has(`${st[s - 1]} ${key}`)) || (s + 1 < n && IDIOMS.has(`${key} ${st[s + 1]}`)))) continue;
+        // Still open if what follows could be the rest of a longer answer
+        // ("captain" + "ho" on the way to "captain hook").
+        const rest = s + len === n ? key : st.slice(s).join('');
+        const open = rest === key ? index.open.has(key) : index.forms.some((f) => f.key.length > rest.length && f.key.startsWith(rest));
+        return { id, kind: 'exact', score: 1, start: s, end: s + len, open };
       }
     }
   }
@@ -191,7 +221,9 @@ export function findMatch(index, heardWords, { fuzzy = true } = {}) {
   const from = Math.max(0, n - 6);
   for (let s = from; s < n; s++) {
     for (let len = 1; len <= Math.min(maxLen, n - s); len++) {
-      const key = st.slice(s, s + len).join('');
+      const span = st.slice(s, s + len);
+      if (span.every((w) => index.chatter.has(w))) continue;
+      const key = span.join('');
       if (key.length < MIN_FUZZY_HEARD) continue;
       const ph = phonetic(key);
       for (const f of index.forms) {

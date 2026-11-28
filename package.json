@@ -7,7 +7,9 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "build": "node build.mjs",
-    "e2e": "node test/e2e.mjs"
+    "e2e": "node test/e2e.mjs",
+    "stress": "node test/stress.mjs chromium",
+    "inpage": "node test/inpage.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.24.0"

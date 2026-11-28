@@ -61,8 +61,24 @@ npm run e2e
 ```
 
 `npm test` covers the rules, the answer matcher, the listener and the answer
-lists. `npm run e2e` plays whole games in a real browser with a scripted fake
-microphone (needs Playwright available).
+lists, including 5,000 random games against the rules and an audit of every
+answer on file. `npm run e2e` plays whole games in a real browser with a
+scripted fake microphone (needs Playwright available).
+
+```bash
+npm run stress
+```
+
+```bash
+npm run inpage
+```
+
+`npm run stress` is the long one: every screen at eight sizes with ten
+players, random play with mic failures, fuse accuracy against the wall clock,
+undo, clean sweeps, damaged saved settings and 25 games back to back.
+`npm run inpage` serves the same kind of checks as a self-driving page, for
+browsers Playwright cannot launch here (open the printed address in Safari).
+Neither can test a real voice on a real phone.
 
 - `src/engine.js` – the rules, as pure functions with no clock or DOM.
 - `src/matcher.js` – picks the closest entry in a question's answer list from
