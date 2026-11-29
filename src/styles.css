@@ -146,6 +146,12 @@ h1 { position: relative; z-index: 1; }
 .check[aria-pressed="false"] { opacity: 0.45; }
 .check span { flex: 1; min-width: 0; }
 .check small { color: var(--dim); font-variant-numeric: tabular-nums; }
+.grp {
+  grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; text-align: left;
+  border: 0; border-bottom: 3px solid rgba(95, 216, 255, 0.35); background: none; padding: 1.1rem 0 0.45rem; min-height: 44px;
+  font-family: var(--display); font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--line);
+}
+.grp small { font-family: var(--font); font-size: 1.05rem; letter-spacing: 0; color: var(--dim); }
 
 #rules, #options { border-top: 3px solid rgba(95, 216, 255, 0.35); border-bottom: 3px solid rgba(95, 216, 255, 0.35); margin-top: 0.6rem; }
 #rules summary, #options summary { cursor: pointer; padding: 0.85rem 0; font-family: var(--display); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }

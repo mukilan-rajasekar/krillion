@@ -11,6 +11,8 @@ export function words(text) {
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/&/g, ' and ')
+    .replace(/\+\+/g, ' plus plus ')
+    .replace(/#/g, ' sharp ')
     .replace(/['’`]/g, '')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
@@ -133,7 +135,12 @@ const CHATTER = new Set(`a an the um uh er hmm i im ill its it is that thats thi
   pass skip ready start stop pause undo time out turn your my me you we us everyone everybody else
   said say says saying already been done one two three in of to for and or so like just maybe think thought
   name something thing kind
-  drink drinks drinking sip sips shot shots cheers chug finish beer
+  drink drinks drinking sip sips shot shots cheers chug finish beer take takes taking hand hands give gives lose loses lost win wins back
+  plus clean sweep begin dive again round fuse
+  mine mean man happy holiday bad big real right wrong sure easy hard more less here there now then guys please sorry thanks thank hello hi bye
+  well actually literally basically honestly seriously really very too much many some any all both each last first second third same different
+  can cant could would should will wont did didnt does doesnt do have has had was were be am are not never ever always got get gets let see look tell told hear
+  about with from at by but if because when where they them their she her him his our which these those saw nope smile raw creep sign other x
   good nice fair count counts counted type typed phone listening heard
   krillion plankton schooler rare deep cut puffer pop popped life lives depth
   bro dude lol damn nah ah ha`.split(/\s+/).filter(Boolean).flatMap((w) => [w, stem(w)]));
@@ -145,7 +152,13 @@ const IDIOMS = new Set(`hurry up, drink up, shut up, give up, time up, times up,
   hold up, get up, next up, youre up, your up, im up, whos up, is up, up next, up to, up now,
   go go, lets go, let go, your go, my go, you go, i go, to go, gotta go, go on, go ahead, go again, go first, go next, go now,
   a life, one life, extra life, last life, lost life, lose life, loses life, my life, your life, for life, real life, no life, life back, life left, life lost,
-  a shot, take shot, takes shot, do shot, shot shot, another shot`.split(',').map((p) => p.trim().split(/\s+/).map(stem).join(' ')));
+  a shot, take shot, takes shot, do shot, shot shot, another shot, hand out, hands out`.split(',').map((p) => p.trim().split(/\s+/).map(stem).join(' ')));
+
+// One-word answers that are also words in nearly every sentence (the films
+// It, Us, Saw, Nope, The Thing). They only count when they are all that was
+// said, give or take an "um" or a "the": "I saw it" is not two horror films.
+export const SOLO = new Set('it us x nope saw smile raw creep sign thing other holiday me he we'.split(' '));
+const FILLER = new Set('the a an um uh er'.split(' '));
 
 /**
  * answers: [{ id, name, aliases: [] }]
@@ -156,6 +169,11 @@ export function buildIndex(answers, ignore = []) {
   // `ignore`: extra words that must never be stretched into a near-miss, such
   // as the words of the prompt itself ("name a car brand" is not Acura).
   const chatter = new Set([...CHATTER, ...ignore, ...ignore.map(stem)]);
+  // The prompt read out loud is never an answer, even when it contains one
+  // ("Name a Harry Potter character", "Name a Mario character").
+  const full = ignore.map(stem);
+  const core = full[0] === 'name' ? full.slice(full[1] === 'a' || full[1] === 'an' ? 2 : 1) : full;
+  const promptSeqs = [full, core].filter((q, i) => q.length >= (i ? 2 : 3));
   const exact = new Map();
   const forms = [];
   const collisions = [];
@@ -185,7 +203,7 @@ export function buildIndex(answers, ignore = []) {
       if (g.key.length > f.key.length && g.key.startsWith(f.key)) { open.add(f.key); break; }
     }
   }
-  return { exact, forms, open, maxWords, collisions, chatter };
+  return { exact, forms, open, maxWords, collisions, chatter, promptSeqs };
 }
 
 /**
@@ -199,13 +217,29 @@ export function findMatch(index, heardWords, { fuzzy = true } = {}) {
   if (!index || !heardWords.length) return null;
   const st = heardWords.map(stem);
   const n = st.length;
-  const maxLen = Math.min(index.maxWords + 2, 7);
+  const maxLen = Math.min(index.maxWords + 2, 10);
+
+  // words that are part of the prompt being read out
+  let blocked = null;
+  for (const seq of index.promptSeqs || []) {
+    for (let i = 0; i + seq.length <= n; i++) {
+      if (!seq.every((w, k) => st[i + k] === w)) continue;
+      blocked = blocked || new Array(n).fill(false);
+      for (let k = 0; k < seq.length; k++) blocked[i + k] = true;
+    }
+  }
+  const free = (s, len) => { if (!blocked) return true; for (let i = s; i < s + len; i++) if (blocked[i]) return false; return true; };
 
   for (let s = 0; s < n; s++) {
     for (let len = Math.min(maxLen, n - s); len >= 1; len--) {
+      if (!free(s, len)) continue;
       const key = st.slice(s, s + len).join('');
       const id = index.exact.get(key);
       if (id !== undefined) {
+        if (len === 1 && SOLO.has(key)) {
+          if (!st.every((w, i) => i === s || FILLER.has(w))) continue;
+          return { id, kind: 'exact', score: 1, start: s, end: s + len, open: true };
+        }
         if (len === 1 && ((s > 0 && IDIOMS.has(`${st[s - 1]} ${key}`)) || (s + 1 < n && IDIOMS.has(`${key} ${st[s + 1]}`)))) continue;
         // Still open if what follows could be the rest of a longer answer
         // ("captain" + "ho" on the way to "captain hook").
@@ -221,13 +255,14 @@ export function findMatch(index, heardWords, { fuzzy = true } = {}) {
   const from = Math.max(0, n - 6);
   for (let s = from; s < n; s++) {
     for (let len = 1; len <= Math.min(maxLen, n - s); len++) {
+      if (!free(s, len)) continue;
       const span = st.slice(s, s + len);
       if (span.every((w) => index.chatter.has(w))) continue;
       const key = span.join('');
       if (key.length < MIN_FUZZY_HEARD) continue;
       const ph = phonetic(key);
       for (const f of index.forms) {
-        if (f.key.length < MIN_FUZZY_ANSWER) continue;
+        if (f.key.length < MIN_FUZZY_ANSWER || SOLO.has(f.key)) continue;
         if (Math.abs(f.key.length - key.length) > 3) continue;
         const t = sim(key, f.key);
         let score = t;

@@ -158,6 +158,12 @@ h1 { position: relative; z-index: 1; }
 .check[aria-pressed="false"] { opacity: 0.45; }
 .check span { flex: 1; min-width: 0; }
 .check small { color: var(--dim); font-variant-numeric: tabular-nums; }
+.grp {
+  grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; text-align: left;
+  border: 0; border-bottom: 3px solid rgba(95, 216, 255, 0.35); background: none; padding: 1.1rem 0 0.45rem; min-height: 44px;
+  font-family: var(--display); font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--line);
+}
+.grp small { font-family: var(--font); font-size: 1.05rem; letter-spacing: 0; color: var(--dim); }
 
 #rules, #options { border-top: 3px solid rgba(95, 216, 255, 0.35); border-bottom: 3px solid rgba(95, 216, 255, 0.35); margin-top: 0.6rem; }
 #rules summary, #options summary { cursor: pointer; padding: 0.85rem 0; font-family: var(--display); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
@@ -464,19 +470,24 @@ h1 { position: relative; z-index: 1; }
   </div>
 </div>
 
-<script>(()=>{var Za={clockMs:3e4,floorMs:8e3,startHearts:3,maxHearts:6},ce=["","Plankton","Schooler","Rare","Deep cut","One in a krillion"],ue=[0,100,300,600,850,1e3],de=2,K=e=>JSON.parse(JSON.stringify(e));function xe({names:e,categories:a,settings:t={}}){let n={...Za,...t};return{cfg:n,phase:"intro",round:1,players:e.map(o=>({name:o,hearts:n.startHearts,out:!1,answers:0,best:null,depth:0,sips:0})),turn:0,queue:a.map(o=>o.id),sizes:Object.fromEntries(a.map(o=>[o.id,o.size])),catPos:0,used:[],clock:{left:n.clockMs,since:null},last:null,winner:null}}var he=e=>e.queue[e.catPos%e.queue.length],G=(e,a)=>e.clock.since==null?e.clock.left:e.clock.left-(a-e.clock.since);function Re(e,a){let t=e.players.length;for(let n=1;n<=t;n++){let o=(a+n)%t;if(!e.players[o].out)return o}return a}function He(e,a){if(e.phase!=="intro")return e;let t=K(e);return t.phase="playing",t.clock={left:t.cfg.clockMs,since:a},t}function De(e,a,t,n=t){if(e.phase!=="playing")return{state:e,ok:!1,reason:"not-playing"};if(a.id!=null?e.used.some(p=>p.id===a.id):e.used.some(p=>p.label.toLowerCase()===a.label.toLowerCase()))return{state:e,ok:!1,reason:"duplicate"};let u=G(e,t);if(u<=0)return{state:e,ok:!1,reason:"late"};let l=K(e),f=l.turn,i=l.players[f],m=null;a.tier>=5&&i.hearts<l.cfg.maxHearts?(i.hearts++,m="bonus"):a.tier===4&&i.hearts<l.cfg.startHearts&&(i.hearts++,m="restored"),i.answers++,i.depth+=ue[a.tier]||0;let c=null;a.tier===1?(i.sips++,c="sip"):a.tier===4?c="give":a.tier>=5&&(c="all",l.players.forEach((p,M)=>{M!==f&&!p.out&&p.sips++})),(!i.best||a.tier>i.best.tier)&&(i.best={label:a.label,tier:a.tier}),l.used.push({id:a.id??null,label:a.label,tier:a.tier,by:f}),l.turn=Re(l,f);let h=l.sizes[he(l)];return h&&l.used.filter(p=>p.id!=null).length>=h?(l.phase="cleared",l.players.forEach(p=>{p.out||p.sips++}),l.clock={left:0,since:null}):l.clock={left:Math.max(u,l.cfg.floorMs),since:n},{state:l,ok:!0,heart:m,drink:c,by:f}}function Fe(e,a){if(e.phase!=="playing"||G(e,a)>0)return e;let t=K(e),n=t.players[t.turn];n.hearts=Math.max(0,n.hearts-1),n.sips+=de,n.hearts===0&&(n.out=!0),t.last={type:"pop",player:t.turn,out:n.out},t.clock={left:0,since:null};let o=t.players.filter(l=>!l.out),u=t.players.length===1;return o.length<=(u?0:1)?(t.phase="over",t.winner=u?null:t.players.indexOf(o[0])):(t.phase="popped",t.turn=Re(t,t.turn)),t}function Ge(e){if(e.phase!=="popped"&&e.phase!=="cleared")return e;let a=K(e);return a.phase="intro",a.round++,a.catPos++,a.used=[],a.clock={left:a.cfg.clockMs,since:null},a}function pe(e,a){if(e.clock.since==null)return e;let t=K(e);return t.clock={left:G(e,a),since:null},t}function me(e,a){if(e.phase!=="playing"||e.clock.since!=null)return e;let t=K(e);return t.clock={left:e.clock.left,since:a},t}var _a={saint:"st"};function W(e){return String(e??"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g," and ").replace(/['’`]/g,"").replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(Boolean).map(a=>_a[a]||a)}function V(e){return e.length>4&&e.endsWith("ies")?e.slice(0,-3)+"y":e.length>4&&/(ch|sh|ss|x|o)es$/.test(e)?e.slice(0,-2):e.length>3&&e.endsWith("s")&&!/(ss|us|is)$/.test(e)?e.slice(0,-1):e}var ge=e=>e!==""&&"aeiou".includes(e),fe=e=>e!==""&&"iey".includes(e);function Ne(e){let a=String(e).replace(/[^a-z]/g,"");if(!a)return"";a=a.replace(/^(kn|gn|pn|wr|ps)/,n=>n[1]).replace(/^x/,"s").replace(/^wh/,"w");let t="";for(let n=0;n<a.length;n++){let o=a[n],u=a[n-1]||"",l=a[n+1]||"",f=a[n+2]||"";if(o===u&&o!=="c")continue;let i="";switch(o){case"a":case"e":case"i":case"o":case"u":n===0&&(i="A");break;case"b":u==="m"&&n===a.length-1||(i="B");break;case"c":l==="h"?(i=f==="r"?"K":"X",n++):l==="i"&&f==="a"?i="X":fe(l)?i="S":i="K";break;case"d":l==="g"&&fe(f)?(i="J",n++):i="T";break;case"g":if(l==="h"&&!ge(f)){n++;break}if(l==="n"&&n+2>=a.length)break;i=fe(l)&&u!=="g"?"J":"K";break;case"h":ge(l)&&!"csptg".includes(u||"-")&&(i="H");break;case"k":u!=="c"&&(i="K");break;case"p":l==="h"?(i="F",n++):i="P";break;case"q":i="K";break;case"s":l==="h"?(i="X",n++):l==="i"&&(f==="o"||f==="a")?i="X":i="S";break;case"t":l==="h"?(i="0",n++):l==="i"&&(f==="o"||f==="a")?i="X":i="T";break;case"v":i="F";break;case"w":case"y":ge(l)&&(i=o.toUpperCase());break;case"x":i="KS";break;case"z":i="S";break;default:i=o.toUpperCase()}t+=i}return t}function Qa(e,a){if(e===a)return 0;if(!e.length)return a.length;if(!a.length)return e.length;let t=new Array(a.length+1),n=new Array(a.length+1);for(let o=0;o<=a.length;o++)t[o]=o;for(let o=1;o<=e.length;o++){n[0]=o;for(let u=1;u<=a.length;u++){let l=e.charCodeAt(o-1)===a.charCodeAt(u-1)?0:1;n[u]=Math.min(t[u]+1,n[u-1]+1,t[u-1]+l)}[t,n]=[n,t]}return t[a.length]}var We=(e,a)=>{let t=Math.max(e.length,a.length);return t?1-Qa(e,a)/t:0},Xa=.82,et=.05,at=4,tt=5,nt=new Set(`a an the um uh er hmm i im ill its it is that thats this what whats who how why
+<script>(()=>{var Zr={clockMs:3e4,floorMs:8e3,startHearts:3,maxHearts:6},he=["","Plankton","Schooler","Rare","Deep cut","One in a krillion"],de=[0,100,300,600,850,1e3],pe=2,O=e=>JSON.parse(JSON.stringify(e));function Ge({names:e,categories:a,settings:r={}}){let o={...Zr,...r};return{cfg:o,phase:"intro",round:1,players:e.map(n=>({name:n,hearts:o.startHearts,out:!1,answers:0,best:null,depth:0,sips:0})),turn:0,queue:a.map(n=>n.id),sizes:Object.fromEntries(a.map(n=>[n.id,n.size])),catPos:0,used:[],clock:{left:o.clockMs,since:null},last:null,winner:null}}var me=e=>e.queue[e.catPos%e.queue.length],K=(e,a)=>e.clock.since==null?e.clock.left:e.clock.left-(a-e.clock.since);function Fe(e,a){let r=e.players.length;for(let o=1;o<=r;o++){let n=(a+o)%r;if(!e.players[n].out)return n}return a}function We(e,a){if(e.phase!=="intro")return e;let r=O(e);return r.phase="playing",r.clock={left:r.cfg.clockMs,since:a},r}function Ne(e,a,r,o=r){if(e.phase!=="playing")return{state:e,ok:!1,reason:"not-playing"};if(a.id!=null?e.used.some(c=>c.id===a.id):e.used.some(c=>c.label.toLowerCase()===a.label.toLowerCase()))return{state:e,ok:!1,reason:"duplicate"};let h=K(e,r);if(h<=0)return{state:e,ok:!1,reason:"late"};let s=O(e),y=s.turn,u=s.players[y],f=null;a.tier>=5&&u.hearts<s.cfg.maxHearts?(u.hearts++,f="bonus"):a.tier===4&&u.hearts<s.cfg.startHearts&&(u.hearts++,f="restored"),u.answers++,u.depth+=de[a.tier]||0;let p=null;a.tier===1?(u.sips++,p="sip"):a.tier===4?p="give":a.tier>=5&&(p="all",s.players.forEach((c,g)=>{g!==y&&!c.out&&c.sips++})),(!u.best||a.tier>u.best.tier)&&(u.best={label:a.label,tier:a.tier}),s.used.push({id:a.id??null,label:a.label,tier:a.tier,by:y}),s.turn=Fe(s,y);let m=s.sizes[me(s)];return m&&s.used.filter(c=>c.id!=null).length>=m?(s.phase="cleared",s.players.forEach(c=>{c.out||c.sips++}),s.clock={left:0,since:null}):s.clock={left:Math.max(h,s.cfg.floorMs),since:o},{state:s,ok:!0,heart:f,drink:p,by:y}}function Ke(e,a){if(e.phase!=="playing"||K(e,a)>0)return e;let r=O(e),o=r.players[r.turn];o.hearts=Math.max(0,o.hearts-1),o.sips+=pe,o.hearts===0&&(o.out=!0),r.last={type:"pop",player:r.turn,out:o.out},r.clock={left:0,since:null};let n=r.players.filter(s=>!s.out),h=r.players.length===1;return n.length<=(h?0:1)?(r.phase="over",r.winner=h?null:r.players.indexOf(n[0])):(r.phase="popped",r.turn=Fe(r,r.turn)),r}function Ee(e){if(e.phase!=="popped"&&e.phase!=="cleared")return e;let a=O(e);return a.phase="intro",a.round++,a.catPos++,a.used=[],a.clock={left:a.cfg.clockMs,since:null},a}function ge(e,a){if(e.clock.since==null)return e;let r=O(e);return r.clock={left:K(e,a),since:null},r}function ye(e,a){if(e.phase!=="playing"||e.clock.since!=null)return e;let r=O(e);return r.clock={left:e.clock.left,since:a},r}var Xr={saint:"st"};function E(e){return String(e??"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g," and ").replace(/\+\+/g," plus plus ").replace(/#/g," sharp ").replace(/['’`]/g,"").replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(Boolean).map(a=>Xr[a]||a)}function j(e){return e.length>4&&e.endsWith("ies")?e.slice(0,-3)+"y":e.length>4&&/(ch|sh|ss|x|o)es$/.test(e)?e.slice(0,-2):e.length>3&&e.endsWith("s")&&!/(ss|us|is)$/.test(e)?e.slice(0,-1):e}var be=e=>e!==""&&"aeiou".includes(e),fe=e=>e!==""&&"iey".includes(e);function Oe(e){let a=String(e).replace(/[^a-z]/g,"");if(!a)return"";a=a.replace(/^(kn|gn|pn|wr|ps)/,o=>o[1]).replace(/^x/,"s").replace(/^wh/,"w");let r="";for(let o=0;o<a.length;o++){let n=a[o],h=a[o-1]||"",s=a[o+1]||"",y=a[o+2]||"";if(n===h&&n!=="c")continue;let u="";switch(n){case"a":case"e":case"i":case"o":case"u":o===0&&(u="A");break;case"b":h==="m"&&o===a.length-1||(u="B");break;case"c":s==="h"?(u=y==="r"?"K":"X",o++):s==="i"&&y==="a"?u="X":fe(s)?u="S":u="K";break;case"d":s==="g"&&fe(y)?(u="J",o++):u="T";break;case"g":if(s==="h"&&!be(y)){o++;break}if(s==="n"&&o+2>=a.length)break;u=fe(s)&&h!=="g"?"J":"K";break;case"h":be(s)&&!"csptg".includes(h||"-")&&(u="H");break;case"k":h!=="c"&&(u="K");break;case"p":s==="h"?(u="F",o++):u="P";break;case"q":u="K";break;case"s":s==="h"?(u="X",o++):s==="i"&&(y==="o"||y==="a")?u="X":u="S";break;case"t":s==="h"?(u="0",o++):s==="i"&&(y==="o"||y==="a")?u="X":u="T";break;case"v":u="F";break;case"w":case"y":be(s)&&(u=n.toUpperCase());break;case"x":u="KS";break;case"z":u="S";break;default:u=n.toUpperCase()}r+=u}return r}function Qr(e,a){if(e===a)return 0;if(!e.length)return a.length;if(!a.length)return e.length;let r=new Array(a.length+1),o=new Array(a.length+1);for(let n=0;n<=a.length;n++)r[n]=n;for(let n=1;n<=e.length;n++){o[0]=n;for(let h=1;h<=a.length;h++){let s=e.charCodeAt(n-1)===a.charCodeAt(h-1)?0:1;o[h]=Math.min(r[h]+1,o[h-1]+1,r[h-1]+s)}[r,o]=[o,r]}return r[a.length]}var ze=(e,a)=>{let r=Math.max(e.length,a.length);return r?1-Qr(e,a)/r:0},_r=.82,eo=.05,ao=4,ro=5,oo=new Set(`a an the um uh er hmm i im ill its it is that thats this what whats who how why
   dont know no nope yes yeah yep ok okay oh my god wait hold on hang hey siri come hurry up go going
   pass skip ready start stop pause undo time out turn your my me you we us everyone everybody else
   said say says saying already been done one two three in of to for and or so like just maybe think thought
   name something thing kind
-  drink drinks drinking sip sips shot shots cheers chug finish beer
+  drink drinks drinking sip sips shot shots cheers chug finish beer take takes taking hand hands give gives lose loses lost win wins back
+  plus clean sweep begin dive again round fuse
+  mine mean man happy holiday bad big real right wrong sure easy hard more less here there now then guys please sorry thanks thank hello hi bye
+  well actually literally basically honestly seriously really very too much many some any all both each last first second third same different
+  can cant could would should will wont did didnt does doesnt do have has had was were be am are not never ever always got get gets let see look tell told hear
+  about with from at by but if because when where they them their she her him his our which these those saw nope smile raw creep sign other x
   good nice fair count counts counted type typed phone listening heard
   krillion plankton schooler rare deep cut puffer pop popped life lives depth
-  bro dude lol damn nah ah ha`.split(/\s+/).filter(Boolean).flatMap(e=>[e,V(e)])),Ee=new Set(`hurry up, drink up, shut up, give up, time up, times up, whats up, speak up, wake up, hang up, listen up,
+  bro dude lol damn nah ah ha`.split(/\s+/).filter(Boolean).flatMap(e=>[e,j(e)])),Ie=new Set(`hurry up, drink up, shut up, give up, time up, times up, whats up, speak up, wake up, hang up, listen up,
   hold up, get up, next up, youre up, your up, im up, whos up, is up, up next, up to, up now,
   go go, lets go, let go, your go, my go, you go, i go, to go, gotta go, go on, go ahead, go again, go first, go next, go now,
   a life, one life, extra life, last life, lost life, lose life, loses life, my life, your life, for life, real life, no life, life back, life left, life lost,
-  a shot, take shot, takes shot, do shot, shot shot, another shot`.split(",").map(e=>e.trim().split(/\s+/).map(V).join(" ")));function Ie(e,a=[]){let t=new Set([...nt,...a,...a.map(V)]),n=new Map,o=[],u=[],l=1;for(let i of e)for(let m of[i.name,...i.aliases||[]]){let c=W(m);if(c.length>1&&c[0]==="the"&&(c=c.slice(1)),!c.length)continue;let p=c.map(V).join("");if(n.has(p)){n.get(p)!==i.id&&u.push({form:m,key:p,a:n.get(p),b:i.id});continue}n.set(p,i.id),o.push({id:i.id,key:p,ph:Ne(p)}),l=Math.max(l,c.length)}let f=new Set;for(let i of o)for(let m of o)if(m.key.length>i.key.length&&m.key.startsWith(i.key)){f.add(i.key);break}return{exact:n,forms:o,open:f,maxWords:l,collisions:u,chatter:t}}function Z(e,a,{fuzzy:t=!0}={}){if(!e||!a.length)return null;let n=a.map(V),o=n.length,u=Math.min(e.maxWords+2,7);for(let c=0;c<o;c++)for(let h=Math.min(u,o-c);h>=1;h--){let p=n.slice(c,c+h).join(""),M=e.exact.get(p);if(M!==void 0){if(h===1&&(c>0&&Ee.has(`${n[c-1]} ${p}`)||c+1<o&&Ee.has(`${p} ${n[c+1]}`)))continue;let S=c+h===o?p:n.slice(c).join(""),y=S===p?e.open.has(p):e.forms.some(P=>P.key.length>S.length&&P.key.startsWith(S));return{id:M,kind:"exact",score:1,start:c,end:c+h,open:y}}}if(!t)return null;let l=new Map,f=Math.max(0,o-6);for(let c=f;c<o;c++)for(let h=1;h<=Math.min(u,o-c);h++){let p=n.slice(c,c+h);if(p.every(y=>e.chatter.has(y)))continue;let M=p.join("");if(M.length<at)continue;let S=Ne(M);for(let y of e.forms){if(y.key.length<tt||Math.abs(y.key.length-M.length)>3)continue;let P=We(M,y.key),D=P;if(S.length>=2&&y.ph.length>=2&&(D=Math.max(P,.55*We(S,y.ph)+.45*P)),D<.6)continue;let z=l.get(y.id);(!z||D>z.score)&&l.set(y.id,{score:D,start:c,end:c+h})}}let i=null,m=0;for(let[c,h]of l)!i||h.score>i.score?(i&&(m=Math.max(m,i.score)),i={id:c,...h}):m=Math.max(m,h.score);return!i||i.score<Xa||i.score-m<et?null:{id:i.id,kind:"fuzzy",score:i.score,start:i.start,end:i.end,open:!1}}var be={exact:250,open:900,fuzzy:800},_=class{constructor(a=null){this.index=a,this.results=new Map,this.consumed=new Map,this.pending=null,this.heard="",this.miss=null,this.lastHeardAt=-1/0}setIndex(a){this.index=a,this.flush()}flush(){for(let[a,t]of this.results)this.#e(a,t.alts[0].length);this.results.clear(),this.pending=null,this.heard="",this.miss=null}ignore({key:a,alternatives:t}){this.#e(a,W(t?.[0]).length),this.results.delete(a),this.pending?.key===a&&(this.pending=null)}onResult({key:a,alternatives:t,isFinal:n},o){let u=(t||[]).map(W).filter(l=>l.length);u.length&&(this.results.set(a,{alts:u,isFinal:!!n}),this.lastHeardAt=o,this.#a(a,o))}poll(a){if(this.pending&&a>=this.pending.due){let t=this.pending;return this.pending=null,t}return null}consume(a,t){this.#e(a.key,a.end),this.pending?.key===a.key&&(this.pending=null);for(let n of this.results.keys()){if(this.pending)break;this.#a(n,t)}}#e(a,t){this.consumed.set(a,Math.max(this.consumed.get(a)||0,t))}#a(a,t){let n=this.results.get(a);if(!n||this.pending&&this.pending.key!==a)return;let o=this.consumed.get(a)||0,u=null;for(let f of n.alts){let i=Math.max(o,f.length-12),m=f.slice(i);if(!m.length)continue;let c=Z(this.index,m);if(!c)continue;(!u||c.kind==="exact"&&u.kind!=="exact"||c.kind===u.kind&&c.score>u.score)&&(u={...c,start:c.start+i,end:c.end+i,text:m.slice(c.start,c.end).join(" ")})}let l=n.alts[0].slice(o);if(this.heard=l.join(" "),u){let i=this.pending&&this.pending.id===u.id?this.pending.since:t,m=u.kind==="fuzzy"?be.fuzzy:u.open?be.open:be.exact;this.pending={id:u.id,kind:u.kind,key:a,end:u.end,text:u.text,since:i,due:n.isFinal?t:i+m},this.miss=null;return}this.pending=null,n.isFinal&&l.length&&(this.miss={text:l.join(" "),at:t},this.#e(a,n.alts[0].length))}};function $e({onResult:e,onState:a,lang:t="en-US"}){let n=typeof window<"u"&&(window.SpeechRecognition||window.webkitSpeechRecognition),o=null,u=0,l=!1,f=!0,i=0,m=0,c=null,h={supported:!!n,state:"idle",lastError:"",results:0,sessions:0,lastText:"",fellBack:!1};function p(S){h.state=S,a?.(S,h)}function M(){clearTimeout(c);let S=++u;h.sessions++;try{o=new n,o.lang=t,o.continuous=f,o.interimResults=!0,o.maxAlternatives=3,o.onstart=()=>{S===u&&(i=Date.now(),p("listening"))},o.onresult=y=>{if(S===u){m=0;for(let P=y.resultIndex;P<y.results.length;P++){let D=y.results[P],z=[];for(let le=0;le<D.length;le++)z.push(D[le].transcript||"");h.results++,h.lastText=z[0]||"",e?.({key:`${S}:${P}`,alternatives:z,isFinal:!!D.isFinal})}}},o.onerror=y=>{S===u&&(h.lastError=y.error||"unknown",(y.error==="not-allowed"||y.error==="service-not-allowed")&&(l=!1,p("blocked")))},o.onend=()=>{if(S===u){if(!l){h.state!=="blocked"&&p("idle");return}if(m=Date.now()-i<1500?m+1:0,m>8)if(f)f=!1,h.fellBack=!0,m=0;else{l=!1,p("stopped");return}c=setTimeout(M,Math.min(150*m,1500))}},i=Date.now(),o.start(),h.state!=="listening"&&p("starting")}catch(y){h.lastError=String(y?.message||y),l=!1,p("stopped")}}return{info:h,get supported(){return h.supported},setContinuous(S){f=!!S,h.fellBack=!1},get continuous(){return f},start(){n&&(l=!0,m=0,h.lastError="",this.halt(),M())},stop(){l=!1,this.halt(),p("idle")},halt(){clearTimeout(c),u++;try{o?.abort()}catch{}o=null}}}function ze(){let e=null,a=!1;function t(n,o,u="sine",l=.15,f=0,i=0){if(!(!a||!e))try{let m=e.currentTime+f,c=e.createOscillator(),h=e.createGain();c.type=u,c.frequency.setValueAtTime(n,m),i&&c.frequency.exponentialRampToValueAtTime(i,m+o),h.gain.setValueAtTime(l,m),h.gain.exponentialRampToValueAtTime(1e-4,m+o),c.connect(h).connect(e.destination),c.start(m),c.stop(m+o+.02)}catch{}}return{enable(n){if(a=!!n,!!a)try{e=e||new(window.AudioContext||window.webkitAudioContext),e.state==="suspended"&&e.resume().catch(()=>{})}catch{a=!1}},good(n=1){let o=[0,523,587,659,784,880][n]||523;t(o,.12,"triangle",.18),t(o*1.5,.18,"triangle",.16,.09),n>=4&&t(o*2,.3,"triangle",.14,.2)},bad(){t(180,.22,"sawtooth",.12,0,120)},tick(){t(1100,.04,"square",.05)},boom(){t(140,.5,"sawtooth",.25,0,40),t(90,.7,"square",.15,.02,30)}}}var Ke=`
+  a shot, take shot, takes shot, do shot, shot shot, another shot, hand out, hands out`.split(",").map(e=>e.trim().split(/\s+/).map(j).join(" "))),Je=new Set("it us x nope saw smile raw creep sign thing other holiday me he we".split(" ")),no=new Set("the a an um uh er".split(" "));function je(e,a=[]){let r=new Set([...oo,...a,...a.map(j)]),o=a.map(j),n=o[0]==="name"?o.slice(o[1]==="a"||o[1]==="an"?2:1):o,h=[o,n].filter((m,c)=>m.length>=(c?2:3)),s=new Map,y=[],u=[],f=1;for(let m of e)for(let c of[m.name,...m.aliases||[]]){let g=E(c);if(g.length>1&&g[0]==="the"&&(g=g.slice(1)),!g.length)continue;let k=g.map(j).join("");if(s.has(k)){s.get(k)!==m.id&&u.push({form:c,key:k,a:s.get(k),b:m.id});continue}s.set(k,m.id),y.push({id:m.id,key:k,ph:Oe(k)}),f=Math.max(f,g.length)}let p=new Set;for(let m of y)for(let c of y)if(c.key.length>m.key.length&&c.key.startsWith(m.key)){p.add(m.key);break}return{exact:s,forms:y,open:p,maxWords:f,collisions:u,chatter:r,promptSeqs:h}}function _(e,a,{fuzzy:r=!0}={}){if(!e||!a.length)return null;let o=a.map(j),n=o.length,h=Math.min(e.maxWords+2,10),s=null;for(let c of e.promptSeqs||[])for(let g=0;g+c.length<=n;g++)if(c.every((b,k)=>o[g+k]===b)){s=s||new Array(n).fill(!1);for(let b=0;b<c.length;b++)s[g+b]=!0}let y=(c,g)=>{if(!s)return!0;for(let b=c;b<c+g;b++)if(s[b])return!1;return!0};for(let c=0;c<n;c++)for(let g=Math.min(h,n-c);g>=1;g--){if(!y(c,g))continue;let b=o.slice(c,c+g).join(""),k=e.exact.get(b);if(k!==void 0){if(g===1&&Je.has(b)){if(!o.every((P,D)=>D===c||no.has(P)))continue;return{id:k,kind:"exact",score:1,start:c,end:c+g,open:!0}}if(g===1&&(c>0&&Ie.has(`${o[c-1]} ${b}`)||c+1<n&&Ie.has(`${b} ${o[c+1]}`)))continue;let R=c+g===n?b:o.slice(c).join(""),M=R===b?e.open.has(b):e.forms.some(P=>P.key.length>R.length&&P.key.startsWith(R));return{id:k,kind:"exact",score:1,start:c,end:c+g,open:M}}}if(!r)return null;let u=new Map,f=Math.max(0,n-6);for(let c=f;c<n;c++)for(let g=1;g<=Math.min(h,n-c);g++){if(!y(c,g))continue;let b=o.slice(c,c+g);if(b.every(M=>e.chatter.has(M)))continue;let k=b.join("");if(k.length<ao)continue;let R=Oe(k);for(let M of e.forms){if(M.key.length<ro||Je.has(M.key)||Math.abs(M.key.length-k.length)>3)continue;let P=ze(k,M.key),D=P;if(R.length>=2&&M.ph.length>=2&&(D=Math.max(P,.55*ze(R,M.ph)+.45*P)),D<.6)continue;let xe=u.get(M.id);(!xe||D>xe.score)&&u.set(M.id,{score:D,start:c,end:c+g})}}let p=null,m=0;for(let[c,g]of u)!p||g.score>p.score?(p&&(m=Math.max(m,p.score)),p={id:c,...g}):m=Math.max(m,g.score);return!p||p.score<_r||p.score-m<eo?null:{id:p.id,kind:"fuzzy",score:p.score,start:p.start,end:p.end,open:!1}}var ke={exact:250,open:900,fuzzy:800},ee=class{constructor(a=null){this.index=a,this.results=new Map,this.consumed=new Map,this.pending=null,this.heard="",this.miss=null,this.lastHeardAt=-1/0}setIndex(a){this.index=a,this.flush()}flush(){for(let[a,r]of this.results)this.#e(a,r.alts[0].length);this.results.clear(),this.pending=null,this.heard="",this.miss=null}ignore({key:a,alternatives:r}){this.#e(a,E(r?.[0]).length),this.results.delete(a),this.pending?.key===a&&(this.pending=null)}onResult({key:a,alternatives:r,isFinal:o},n){let h=(r||[]).map(E).filter(s=>s.length);h.length&&(this.results.set(a,{alts:h,isFinal:!!o}),this.lastHeardAt=n,this.#a(a,n))}poll(a){if(this.pending&&a>=this.pending.due){let r=this.pending;return this.pending=null,r}return null}consume(a,r){this.#e(a.key,a.end),this.pending?.key===a.key&&(this.pending=null);for(let o of this.results.keys()){if(this.pending)break;this.#a(o,r)}}#e(a,r){this.consumed.set(a,Math.max(this.consumed.get(a)||0,r))}#a(a,r){let o=this.results.get(a);if(!o||this.pending&&this.pending.key!==a)return;let n=this.consumed.get(a)||0,h=null;for(let y of o.alts){let u=Math.max(n,y.length-12),f=y.slice(u);if(!f.length)continue;let p=_(this.index,f);if(!p)continue;(!h||p.kind==="exact"&&h.kind!=="exact"||p.kind===h.kind&&p.score>h.score)&&(h={...p,start:p.start+u,end:p.end+u,text:f.slice(p.start,p.end).join(" ")})}let s=o.alts[0].slice(n);if(this.heard=s.join(" "),h){let u=this.pending&&this.pending.id===h.id?this.pending.since:r,f=h.kind==="fuzzy"?ke.fuzzy:h.open?ke.open:ke.exact;this.pending={id:h.id,kind:h.kind,key:a,end:h.end,text:h.text,since:u,due:o.isFinal?r:u+f},this.miss=null;return}this.pending=null,o.isFinal&&s.length&&(this.miss={text:s.join(" "),at:r},this.#e(a,o.alts[0].length))}};function Ve({onResult:e,onState:a,lang:r="en-US"}){let o=typeof window<"u"&&(window.SpeechRecognition||window.webkitSpeechRecognition),n=null,h=0,s=!1,y=!0,u=0,f=0,p=null,m={supported:!!o,state:"idle",lastError:"",results:0,sessions:0,lastText:"",fellBack:!1};function c(b){m.state=b,a?.(b,m)}function g(){clearTimeout(p);let b=++h;m.sessions++;try{n=new o,n.lang=r,n.continuous=y,n.interimResults=!0,n.maxAlternatives=3,n.onstart=()=>{b===h&&(u=Date.now(),c("listening"))},n.onresult=k=>{if(b===h){f=0;for(let R=k.resultIndex;R<k.results.length;R++){let M=k.results[R],P=[];for(let D=0;D<M.length;D++)P.push(M[D].transcript||"");m.results++,m.lastText=P[0]||"",e?.({key:`${b}:${R}`,alternatives:P,isFinal:!!M.isFinal})}}},n.onerror=k=>{b===h&&(m.lastError=k.error||"unknown",(k.error==="not-allowed"||k.error==="service-not-allowed")&&(s=!1,c("blocked")))},n.onend=()=>{if(b===h){if(!s){m.state!=="blocked"&&c("idle");return}if(f=Date.now()-u<1500?f+1:0,f>8)if(y)y=!1,m.fellBack=!0,f=0;else{s=!1,c("stopped");return}p=setTimeout(g,Math.min(150*f,1500))}},u=Date.now(),n.start(),m.state!=="listening"&&c("starting")}catch(k){m.lastError=String(k?.message||k),s=!1,c("stopped")}}return{info:m,get supported(){return m.supported},setContinuous(b){y=!!b,m.fellBack=!1},get continuous(){return y},start(){o&&(s=!0,f=0,m.lastError="",this.halt(),g())},stop(){s=!1,this.halt(),c("idle")},halt(){clearTimeout(p),h++;try{n?.abort()}catch{}n=null}}}function Ye(){let e=null,a=!1;function r(o,n,h="sine",s=.15,y=0,u=0){if(!(!a||!e))try{let f=e.currentTime+y,p=e.createOscillator(),m=e.createGain();p.type=h,p.frequency.setValueAtTime(o,f),u&&p.frequency.exponentialRampToValueAtTime(u,f+n),m.gain.setValueAtTime(s,f),m.gain.exponentialRampToValueAtTime(1e-4,f+n),p.connect(m).connect(e.destination),p.start(f),p.stop(f+n+.02)}catch{}}return{enable(o){if(a=!!o,!!a)try{e=e||new(window.AudioContext||window.webkitAudioContext),e.state==="suspended"&&e.resume().catch(()=>{})}catch{a=!1}},good(o=1){let n=[0,523,587,659,784,880][o]||523;r(n,.12,"triangle",.18),r(n*1.5,.18,"triangle",.16,.09),o>=4&&r(n*2,.3,"triangle",.14,.2)},bad(){r(180,.22,"sawtooth",.12,0,120)},tick(){r(1100,.04,"square",.05)},boom(){r(140,.5,"sawtooth",.25,0,40),r(90,.7,"square",.15,.02,30)}}}var $e=`
 United States | usa, america, united states of america || Washington, D.C. | washington, washington dc, dc
 Canada || Ottawa
 Mexico || Mexico City
@@ -674,7 +685,7 @@ Marshall Islands || Majuro
 Kiribati || Tarawa | south tarawa
 Nauru || Yaren
 Tuvalu || Funafuti
-`;var Oe=`
+`;var Ue=`
 California
 Texas
 New York
@@ -725,7 +736,7 @@ Nebraska
 New Hampshire
 Rhode Island
 Delaware
-`,Ye=`
+`,qe=`
 Hydrogen
 Oxygen
 Carbon
@@ -844,7 +855,7 @@ Moscovium
 Livermorium
 Tennessine
 Oganesson
-`,je=`
+`,Ze=`
 George Washington | washington
 Abraham Lincoln | lincoln, abe lincoln
 Donald Trump | trump
@@ -890,7 +901,7 @@ James Buchanan | buchanan
 Franklin Pierce | pierce
 Millard Fillmore | fillmore
 Chester A. Arthur | arthur, chester arthur
-`,Je=`
+`,Xe=`
 Los Angeles Lakers | lakers, la lakers
 Golden State Warriors | warriors, golden state
 Chicago Bulls | bulls
@@ -921,7 +932,7 @@ New Orleans Pelicans | pelicans
 Orlando Magic | magic
 Washington Wizards | wizards
 Charlotte Hornets | hornets
-`,Ve=`
+`,Qe=`
 Dallas Cowboys | cowboys
 Kansas City Chiefs | chiefs
 New England Patriots | patriots, pats
@@ -954,7 +965,7 @@ Indianapolis Colts | colts
 Tennessee Titans | titans
 Houston Texans | texans
 Jacksonville Jaguars | jaguars, jags
-`,Ue=`
+`,_e=`
 Apple
 Banana
 Orange
@@ -1035,7 +1046,7 @@ Bergamot
 Satsuma
 Tangelo
 Key lime
-`,qe=`
+`,ea=`
 Carrot
 Broccoli
 Potato
@@ -1100,7 +1111,7 @@ Cassava | yuca
 Taro
 Acorn squash
 Spaghetti squash
-`,Ze=`
+`,aa=`
 Dog
 Cat
 Lion
@@ -1291,7 +1302,7 @@ Okapi
 Cassowary
 Quokka
 Axolotl
-`,_e=`
+`,ra=`
 Toyota
 Ford
 Honda
@@ -1367,7 +1378,7 @@ Seat
 Tata
 Mahindra
 Holden
-`,Qe=`
+`,oa=`
 Basketball
 Football | american football
 Soccer
@@ -1453,7 +1464,7 @@ Hurling
 Pentathlon
 Australian rules football | aussie rules
 Jai alai
-`;var Xe=`
+`;var na=`
 Eggs | scrambled eggs, fried eggs
 Pancakes | flapjacks, hotcakes
 Bacon
@@ -1514,7 +1525,7 @@ Idli
 Natto
 Kedgeree
 Pan dulce
-`,ea=`
+`,ia=`
 Pepperoni
 Cheese | extra cheese
 Mushrooms
@@ -1577,7 +1588,7 @@ Fig
 Squid | calamari
 Mac and cheese
 Nduja
-`,aa=`
+`,ta=`
 Vanilla
 Chocolate
 Strawberry
@@ -1649,7 +1660,7 @@ Bacon
 Durian
 Garlic
 Wasabi
-`,ta=`
+`,sa=`
 Scrambled
 Fried
 Boiled
@@ -1689,7 +1700,7 @@ Sous vide
 Cloud eggs
 Century egg
 Curried
-`,na=`
+`,la=`
 Apple
 Tomato
 Strawberry
@@ -1747,7 +1758,7 @@ Harissa
 Gochujang
 Kimchi
 Chorizo
-`,oa=`
+`,ca=`
 Car
 Bike | bicycle
 Bus
@@ -1814,7 +1825,7 @@ Pedicab
 Cable car
 Soapbox car
 Handcar
-`,ra=`
+`,ua=`
 Phone
 TV | television
 Lamp
@@ -1886,7 +1897,7 @@ Vape
 Kindle | e reader
 Aquarium | fish tank
 Soldering iron
-`,ia=`
+`,ha=`
 Shirt
 Remote | tv remote, remote control
 Phone
@@ -1952,7 +1963,7 @@ Boots
 Intercom
 Pager
 Fax machine
-`,sa=`
+`,da=`
 Ice
 Ice cream
 Chocolate
@@ -1992,7 +2003,7 @@ Rubber
 Solder
 Wicked Witch | the wicked witch of the west
 Permafrost
-`,la=`
+`,pa=`
 Shoes
 Socks
 Gloves
@@ -2068,7 +2079,7 @@ Nunchucks
 Castanets
 Bongos
 Lovebirds
-`,ca=`
+`,ma=`
 Stamps
 Coins
 Cards | baseball cards, trading cards
@@ -2138,7 +2149,7 @@ Lunchboxes
 Matchbooks
 Typewriters
 Ticket stubs | tickets
-`,ua=`
+`,ga=`
 Money | cash, bills, dollars
 Credit card
 Drivers license | license
@@ -2171,7 +2182,7 @@ Fortune
 Lottery ticket
 Passport
 Note
-`,da=`
+`,ya=`
 Sand
 Shells | seashells
 Water | ocean, sea
@@ -2242,7 +2253,7 @@ Net
 Anchor
 Fishing rod
 Flag
-`,ha=`
+`,ba=`
 Tent
 Sleeping bag
 Flashlight
@@ -2313,7 +2324,7 @@ Mallet
 GPS
 RV | camper
 Radio
-`,pa=`
+`,fa=`
 Spiders
 Heights
 Snakes
@@ -2386,7 +2397,7 @@ Buttons
 Friday the 13th | the number 13
 Cotton balls
 Long words
-`,ma=`
+`,ka=`
 Parrot
 Eye patch
 Treasure | buried treasure
@@ -2453,7 +2464,7 @@ Galleon
 Privateer
 Cabin boy
 Striped shirt
-`,ga=`
+`,Sa=`
 Police officer | police, cop
 Firefighter | fireman
 Nurse
@@ -2517,7 +2528,7 @@ TSA agent
 Exterminator
 Casino dealer | dealer
 Mascot
-`,fa=`
+`,Ca=`
 Turtle
 Snail
 Crab
@@ -2548,7 +2559,7 @@ Periwinkle
 Krill
 Cowrie
 Chiton
-`,ba=`
+`,wa=`
 Soccer
 Basketball
 Football | american football
@@ -2604,7 +2615,7 @@ Goalball
 Floorball
 Bandy
 Shinty
-`,ya=`
+`,Ma=`
 Ballet
 Hip hop
 Salsa
@@ -2683,7 +2694,7 @@ Kathak
 Bharatanatyam
 Kizomba
 Butoh
-`,ka=`
+`,Ba=`
 Monopoly
 Chess
 Scrabble
@@ -2757,7 +2768,7 @@ Mysterium
 Shogi
 Twilight Imperium
 Hi Ho Cherry-O
-`,Sa=`
+`,va=`
 Toy Story
 Frozen
 Shrek
@@ -2898,7 +2909,7 @@ The Triplets of Belleville
 Loving Vincent
 Mary and Max
 Marcel the Shell with Shoes On | marcel the shell
-`,wa=`
+`,Ta=`
 Batman
 Superman
 Spider-Man
@@ -3029,7 +3040,7 @@ Power Girl
 Vixen
 Black Bolt
 Sentry
-`,Ca=`
+`,Pa=`
 Friends
 The Office
 Seinfeld
@@ -3159,25 +3170,3185 @@ Gavin and Stacey
 Absolutely Fabulous | ab fab
 Only Fools and Horses
 Fleabag
-`;function it(e,a){let t=e/a;return t<.3?1:t<.55?2:t<.77?3:t<.92?4:5}var st=e=>e?e.split(",").map(a=>a.trim()).filter(Boolean):[];function ye(e){let[a,t]=e.split("|").map(n=>n.trim());return{name:a,aliases:st(t)}}function Q(e){return e.map((a,t)=>({id:t,name:a.name,aliases:a.aliases,tier:it(t,e.length)}))}var Ma=e=>e.split(`
-`).map(a=>a.trim()).filter(Boolean),g=e=>Q(Ma(e).map(ye)),Ta=Ma(Ke).map(e=>e.split("||").map(a=>a.trim())),va=Ta.map(e=>ye(e[0])),lt=new Set(`Egypt, South Africa, Kenya, Nigeria, Morocco, Ethiopia, Ghana, Algeria, Libya, Tunisia, Sudan, Somalia,
+`;var Aa=`
+Margarita | marg
+Mojito
+Martini | vodka martini, gin martini
+Old Fashioned
+Pi\xF1a Colada | pina colada
+Cosmopolitan | cosmo
+Mimosa
+Long Island Iced Tea | long island
+Bloody Mary
+Moscow Mule | mule
+Espresso Martini
+Gin and Tonic | g and t, gin tonic
+Daiquiri | strawberry daiquiri
+Manhattan
+Negroni
+Whiskey Sour
+Aperol Spritz | spritz
+Screwdriver
+Tequila Sunrise
+Rum and Coke | cuba libre
+Sex on the Beach
+Mai Tai
+Vodka Soda | vodka cran, vodka cranberry
+Paloma
+White Russian
+Mint Julep | julep
+Sangria
+Bellini
+Dark and Stormy | dark n stormy
+Tom Collins
+Sazerac
+Sidecar
+Hurricane
+Lemon Drop | lemon drop martini
+Irish Coffee
+Jungle Juice
+Jager Bomb | jagerbomb
+Michelada
+Caipirinha
+Pisco Sour
+Amaretto Sour
+French 75
+Gimlet
+Paper Plane
+Last Word
+Penicillin
+Boulevardier
+Blue Hawaiian | blue hawaii
+Zombie
+Hot Toddy
+Bahama Mama
+Mudslide
+Grasshopper
+Singapore Sling
+Vesper
+Bee's Knees
+Aviation
+Painkiller
+Kir Royale
+Black Russian
+Rusty Nail
+Tequila Soda | ranch water
+Vieux Carr\xE9 | vieux carre
+Corpse Reviver
+Naked and Famous
+Jungle Bird
+Clover Club
+Bamboo
+Ramos Gin Fizz | gin fizz
+Trinidad Sour
+`,La=`
+Bud Light
+Corona | corona extra
+Budweiser | bud
+Coors Light | coors
+Heineken
+Miller Lite | miller
+Modelo | modelo especial
+Guinness
+Michelob Ultra | michelob, mich ultra
+Stella Artois | stella
+Blue Moon
+Natural Light | natty light, natty
+Busch Light | busch
+Pabst Blue Ribbon | pbr, pabst
+Dos Equis
+Samuel Adams | sam adams
+Keystone Light | keystone
+Yuengling
+Pacifico
+Sierra Nevada
+Lagunitas
+Peroni
+Tecate
+Miller High Life | high life
+Sapporo
+Asahi
+Kirin | kirin ichiban
+Tsingtao
+Kingfisher
+Carlsberg
+Amstel | amstel light
+Beck's
+Foster's
+Labatt | labatt blue
+Molson
+Red Stripe
+Rolling Rock
+Shock Top
+Goose Island
+Dogfish Head
+Stone
+New Belgium | fat tire
+Voodoo Ranger
+Brooklyn Lager | brooklyn brewery
+Allagash | allagash white
+Narragansett
+Genesee | genny
+Lone Star
+Shiner Bock | shiner
+Hamm's
+Old Milwaukee
+Milwaukee's Best | the beast
+Icehouse
+Steel Reserve
+Colt 45
+Olde English | old english
+Hoegaarden
+Leffe
+Chimay
+Duvel
+Pilsner Urquell
+Estrella | estrella damm
+San Miguel
+Tiger
+Singha
+Chang
+Bintang
+Tusker
+Victoria
+Sol
+Bohemia
+Negra Modelo
+Kona | big wave
+Bell's | two hearted
+Founders | all day ipa
+Athletic | athletic brewing
+Taj Mahal
+`,Ra=`
+Tito's
+Jack Daniel's | jack daniels, jack
+Smirnoff
+Grey Goose
+Patr\xF3n | patron
+Fireball
+Bacardi
+Captain Morgan | captain
+Absolut
+Jameson
+Hennessy | henny
+Jose Cuervo | cuervo
+Don Julio
+Casamigos
+Jim Beam
+Johnnie Walker | johnny walker
+J\xE4germeister | jager, jagermeister
+Malibu
+Crown Royal | crown
+Svedka
+Maker's Mark | makers
+Tanqueray
+Bombay Sapphire | bombay
+Hendrick's
+Ciroc
+Belvedere
+Ketel One
+New Amsterdam
+Burnett's
+Pink Whitney
+Baileys | baileys irish cream
+Kahl\xFAa | kahlua
+Clase Azul
+1942
+Espol\xF2n | espolon
+Teremana
+Hornitos
+Wild Turkey
+Bulleit
+Woodford Reserve | woodford
+Buffalo Trace
+Knob Creek
+Evan Williams
+Seagram's
+Southern Comfort | soco
+R\xE9my Martin | remy
+Courvoisier
+D'Usse | dusse
+Macallan
+Glenfiddich
+Glenlivet
+Chivas Regal | chivas
+Dewar's
+Tullamore Dew
+Aperol
+Campari
+Cointreau
+Grand Marnier
+Disaronno
+Sailor Jerry
+Kraken
+Mount Gay
+Havana Club
+Diplomatico
+Skyy
+Stolichnaya | stoli
+Aviation
+Beefeater
+Gordon's
+Everclear
+Rumple Minze | rumple
+Goldschl\xE4ger | goldschlager
+Hpnotiq | hypnotic
+Soju | jinro, chamisul
+Suntory | hibiki, yamazaki
+Pappy Van Winkle | pappy
+Blanton's
+Old Monk
+Amrut
+Royal Stag
+`,Da=`
+Beer pong | pong
+Flip cup
+Kings | kings cup, king's cup, ring of fire
+Never have I ever
+Rage cage | slap cup
+Quarters
+Power hour
+Truth or dare
+Most likely to
+Drunk Jenga | jenga
+Ride the bus
+Shotgunning | shotgun
+Keg stand
+Beer die | dye, beer dye
+Stack cup
+Edward Fortyhands | edward 40 hands, forty hands
+Slap the bag
+Paranoia
+Horse race | horse races
+Cheers to the governor
+Thunderstruck
+Medusa
+Civil war
+Baseball
+Boat race
+Up the river down the river | up the river
+Pyramid
+Higher or lower
+Buffalo
+Wizard staff | wisest wizard
+Chandelier
+Landmine
+Roxanne
+Century club | centurion
+Fingers
+Thumper
+Zoom Schwartz Profigliano | zoom schwartz
+Bite the bag
+Screw the dealer
+Circle of death
+Drunk Uno | uno
+Drink while you think
+Sevens
+Twenty one | 21
+Beer Olympics
+Case race
+Dizzy bat
+Polish horseshoes
+Moose
+Three man
+Anchorman
+Viking
+Categories
+Fuzzy duck
+Ibble dibble
+Pub golf
+Krillion drinking edition
+`,Ha=`
+Beer
+Bartender | bartenders
+Stools | bar stools, barstools
+Shots | shot
+Pool table | pool, billiards
+TV | tvs, television
+Darts | dartboard
+Bouncer
+Glasses | glass, pint glass
+Ice
+Music
+Wine
+Cocktails
+Tab | bar tab
+Bathroom | restroom, toilet
+Drunk people | drunks
+Tips | tip jar
+Napkins
+Coasters
+Limes | lime wedges, lemons
+Straws
+Jukebox
+Karaoke
+Menu
+Taps | beer taps, draft beer
+Bottles
+Fake ID | id
+Dance floor
+Peanuts | nuts
+Pretzels
+Wings | chicken wings
+Shaker | cocktail shaker
+Neon sign | neon lights
+Happy hour
+Trivia night | trivia
+Live band | band
+DJ
+Booths
+Tables
+Regulars
+Cash register | register
+Bottle opener
+Olives
+Cherries
+Fries
+Nachos
+Line
+Smoking area | smokers
+Coat check
+Mirror
+Beer pong table
+Mechanical bull
+Pinball | arcade games
+Photo booth
+Bar fight | fight
+Your ex
+Bachelorette party
+Sticky floor
+Last call
+Bitters
+Muddler
+Jigger
+`,xa=`
+Coke | coca cola, cola
+Orange juice | oj
+Sprite | 7up, seven up
+Tonic | tonic water
+Cranberry juice | cranberry
+Soda water | club soda, seltzer, sparkling water
+Red Bull | energy drink
+Lemonade
+Ginger ale
+Ginger beer
+Ice
+Lime juice | lime
+Pineapple juice
+Water
+Iced tea | tea
+Coffee
+Tomato juice | bloody mary mix
+Grenadine
+Simple syrup | syrup
+Margarita mix
+Sour mix | sweet and sour
+Grapefruit juice
+Apple juice | apple cider
+Lemon juice | lemon
+Gatorade
+Mountain Dew
+Dr Pepper | doctor pepper
+Root beer
+Fruit punch | hawaiian punch, punch
+Kool-Aid | kool aid
+Milk
+Cream | half and half
+Coconut water
+Cream of coconut | coconut cream
+Bitters
+Vermouth
+Triple sec
+Monster
+Celsius
+Hot chocolate
+Eggnog
+Pickle juice
+Olive juice | olive brine
+Capri Sun
+Sunny D
+Crystal Light | mio
+Pedialyte
+Liquid IV
+Sweet tea
+Horchata
+Mango juice | mango nectar
+Kombucha
+Clamato
+Yakult
+Milkis
+Thums Up
+Limca
+Calpico
+Egg white
+Agave
+`,Ga=`
+McDonald's | mcdonalds, mickey d's
+Burger King | bk
+Wendy's
+Taco Bell
+Chick-fil-A | chick fil a
+Subway
+KFC | kentucky fried chicken
+Chipotle
+Domino's
+Pizza Hut
+Popeyes
+In-N-Out | in n out
+Five Guys
+Starbucks
+Dunkin' | dunkin donuts
+Shake Shack
+Panda Express
+Arby's
+Sonic
+Dairy Queen | dq
+Jack in the Box
+Raising Cane's | canes
+Wingstop
+Papa John's
+Little Caesars
+Panera | panera bread
+Whataburger
+Culver's
+Carl's Jr. | carls junior, hardee's
+Jimmy John's
+Jersey Mike's
+White Castle
+Zaxby's
+Del Taco
+Qdoba
+Sweetgreen
+Cava
+Chili's
+Buffalo Wild Wings | b dubs
+Krispy Kreme
+Tim Hortons
+El Pollo Loco
+Bojangles
+Church's Chicken | churchs
+Checkers | rally's
+Steak 'n Shake | steak and shake
+Smashburger
+Firehouse Subs
+Quiznos
+Moe's
+Auntie Anne's
+Cinnabon
+Jollibee
+Wawa
+Sheetz
+Habit Burger | the habit
+Freddy's
+Cook Out
+Portillo's
+Sbarro
+Long John Silver's
+Captain D's
+A&W
+Nathan's | nathans famous
+Baskin-Robbins | baskin robbins
+Jamba Juice | jamba
+Dave's Hot Chicken | daves
+Halal Guys | the halal guys
+Blimpie
+Krystal
+Taco John's
+Pollo Tropical
+Nando's
+Pret | pret a manger
+Greggs
+Hungry Jack's
+`,Fa=`
+Snickers
+M&M's | m and ms
+Reese's | reeses peanut butter cups, peanut butter cups
+Skittles
+Kit Kat
+Twix
+Hershey's | hershey bar, hersheys kisses
+Starburst
+Sour Patch Kids | sour patch
+Twizzlers
+Gummy bears | haribo
+Milky Way
+Butterfinger
+Jolly Rancher | jolly ranchers
+Lollipop | sucker, dum dums
+Nerds | nerds rope, nerds gummy clusters
+Candy corn
+Swedish Fish
+Airheads
+Tootsie Roll | tootsie pop
+3 Musketeers | three musketeers
+Almond Joy
+Laffy Taffy | taffy
+Candy cane
+Life Savers
+Sweet Tarts | sweetarts
+Smarties
+Milk Duds
+Junior Mints
+Whoppers
+Crunch | nestle crunch
+Baby Ruth
+Payday
+Mike and Ike
+Hot Tamales
+Dots
+Ring Pop
+Pop Rocks
+Fun Dip
+Warheads
+Cotton candy
+Gummy worms | trolli
+Hi-Chew | hi chew
+Werther's | werthers original
+Jelly beans | jelly belly
+Peeps
+Toblerone
+Ferrero Rocher
+Kinder | kinder bueno, kinder egg
+Lindt | lindor
+Ghirardelli
+Dove
+Mounds
+York | york peppermint patty, peppermint patty
+Heath
+100 Grand | hundred grand
+Mr. Goodbar
+Take 5
+Rolo
+Charleston Chew
+Bit-O-Honey
+Mary Jane
+Necco Wafers | necco
+Circus peanuts
+Red Vines
+Pixy Stix
+Now and Later
+Razzles
+Runts
+Lemonheads
+Atomic Fireball | fireballs
+Jawbreaker | gobstopper
+Sugar Daddy
+Chick-O-Stick
+Zotz
+Pocky
+Milka
+Cadbury | dairy milk
+`,Wa=`
+Butter chicken | murgh makhani
+Chicken tikka masala | tikka masala
+Naan | garlic naan, butter naan
+Biryani | hyderabadi biryani, chicken biryani
+Samosa | samosas
+Curry
+Dal | daal, dal tadka
+Palak paneer | saag paneer
+Tandoori chicken
+Dosa | masala dosa
+Paneer | paneer tikka
+Roti | chapati
+Chana masala | chole
+Vindaloo
+Korma
+Idli
+Pakora | pakoda, bhaji
+Gulab jamun
+Lassi | mango lassi
+Chai | masala chai
+Raita
+Aloo gobi
+Paratha | aloo paratha
+Rogan josh
+Chicken tikka | tikka
+Dal makhani
+Pani puri | golgappa, puchka
+Pav bhaji
+Kebab | seekh kebab
+Paneer butter masala | paneer makhani
+Sambar
+Vada | medu vada
+Jalebi
+Kheer | payasam
+Chaat | papdi chaat
+Saag
+Rajma
+Chole bhature
+Vada pav
+Puri | poori
+Pulao | pilaf
+Kulfi
+Ras malai
+Rasgulla
+Ladoo | laddu
+Halwa | gajar halwa
+Barfi | burfi
+Malai kofta
+Baingan bharta
+Bhindi masala
+Matar paneer
+Kadai paneer
+Shahi paneer
+Keema
+Upma
+Poha
+Uttapam
+Rasam
+Curd rice | thayir sadam
+Lemon rice
+Khichdi
+Bhel puri
+Aloo tikki
+Dhokla
+Papadum | papad
+Chicken 65
+Pongal
+Appam
+Parotta | kothu parotta
+Chettinad chicken
+Nihari
+Haleem
+Momos
+Misal pav
+Dum aloo
+Thepla
+Tamarind rice | puliyogare
+Sarson ka saag
+Litti chokha
+Undhiyu
+`,Na=`
+Cheddar
+Mozzarella
+Swiss
+American
+Parmesan | parmigiano reggiano
+Provolone
+Blue cheese | bleu cheese
+Feta
+Brie
+Pepper jack
+Goat cheese | chevre
+Gouda
+Cream cheese
+Colby jack | colby
+Monterey Jack
+String cheese
+Ricotta
+Cottage cheese
+Gorgonzola
+Muenster
+Havarti
+Gruy\xE8re | gruyere
+Camembert
+Burrata
+Mascarpone
+Halloumi
+Paneer
+Manchego
+Asiago
+Queso fresco | queso
+Cotija
+Pecorino | pecorino romano
+Velveeta
+Cheese curds | curds
+Fontina
+Emmental
+Roquefort
+Stilton
+Edam
+Jarlsberg
+Limburger
+Oaxaca
+Boursin
+Babybel
+Laughing Cow
+Neufch\xE2tel | neufchatel
+Taleggio
+Comt\xE9 | comte
+Raclette
+Humboldt Fog
+Epoisses
+Wensleydale
+Red Leicester
+Double Gloucester
+Caciocavallo
+Stracciatella
+Idiazabal
+`,Ka=`
+Coke | coca cola
+Pepsi
+Sprite
+Dr Pepper | doctor pepper
+Mountain Dew | mtn dew
+Fanta
+Diet Coke
+Root beer
+7UP | seven up, 7 up
+Ginger ale
+Coke Zero
+Cherry Coke
+A&W
+Canada Dry
+Crush | orange crush
+Sunkist
+Diet Pepsi
+Orange soda
+Cream soda
+Grape soda
+Mug | mug root beer
+Barq's
+Sierra Mist
+Starry
+Mello Yello
+Baja Blast
+Pibb | mr pibb
+RC Cola
+Schweppes
+Squirt
+Fresca
+Jarritos
+Vanilla Coke
+Pepsi Max
+Code Red
+Big Red
+Cheerwine
+Faygo
+Jones Soda
+Olipop
+Poppi
+Zevia
+Izze
+Stewart's
+Vernors
+Moxie
+Surge
+Jolt
+Dr. Brown's
+Thums Up
+Limca
+Irn-Bru
+Inca Kola
+Ramune
+Sarsaparilla
+Birch beer
+Celery soda | cel ray
+`,Ea=`
+Turkey
+Stuffing | dressing
+Mashed potatoes
+Cranberry sauce | cranberries
+Pumpkin pie
+Gravy
+Green bean casserole | green beans
+Sweet potatoes | yams, candied yams, sweet potato casserole
+Mac and cheese | macaroni and cheese
+Rolls | dinner rolls, bread
+Corn | corn on the cob
+Cornbread
+Pecan pie
+Apple pie
+Ham
+Brussels sprouts
+Salad
+Carrots
+Collard greens | greens
+Biscuits
+Deviled eggs
+Wine
+Apple cider | cider
+Squash | butternut squash
+Creamed corn
+Creamed spinach
+Sweet potato pie
+Scalloped potatoes | potatoes au gratin
+Cheesecake
+Roasted vegetables
+Charcuterie | cheese board
+Leftovers
+Jello | jello salad
+Ambrosia
+Corn pudding
+Giblets
+Turducken
+Tofurky
+Pumpkin bread
+Eggnog
+Oyster stuffing
+Succotash
+Wishbone
+Chitlins | chitterlings
+`,za=`
+Spaghetti
+Penne
+Macaroni | elbow macaroni, elbows
+Fettuccine
+Lasagna
+Ravioli
+Linguine
+Rigatoni
+Bow tie | farfalle, bowtie
+Angel hair | capellini
+Tortellini
+Ziti
+Rotini
+Gnocchi
+Shells | conchiglie
+Fusilli
+Orzo
+Tagliatelle
+Pappardelle
+Orecchiette
+Bucatini
+Cavatappi
+Manicotti
+Cannelloni
+Vermicelli
+Ditalini
+Gemelli
+Wagon wheels | rotelle
+Campanelle
+Cavatelli
+Radiatore
+Tortelloni
+Mostaccioli
+Pastina | stelline
+Agnolotti
+Mafaldine
+Paccheri
+Casarecce
+Strozzapreti
+Trofie
+Acini di pepe
+Fregola
+Calamarata
+`,Ia=`
+Harry Potter | harry
+Hermione Granger | hermione
+Ron Weasley | ron
+Dumbledore | albus dumbledore
+Voldemort | lord voldemort, tom riddle, he who must not be named
+Snape | severus snape, professor snape
+Hagrid | rubeus hagrid
+Draco Malfoy | draco, malfoy
+Dobby
+Sirius Black | sirius
+Ginny Weasley | ginny
+Neville Longbottom | neville
+Luna Lovegood | luna
+McGonagall | minerva mcgonagall, professor mcgonagall
+Bellatrix Lestrange | bellatrix
+Fred Weasley | fred
+George Weasley | george
+Hedwig
+Lupin | remus lupin, professor lupin
+Lucius Malfoy | lucius
+Cedric Diggory | cedric
+Dolores Umbridge | umbridge
+Mad-Eye Moody | moody, alastor moody
+Molly Weasley | mrs weasley
+Arthur Weasley | mr weasley
+Dudley Dursley | dudley
+Vernon Dursley | uncle vernon
+Petunia Dursley | aunt petunia
+James Potter
+Lily Potter
+Cho Chang | cho
+Crabbe
+Goyle
+Peter Pettigrew | wormtail, scabbers
+Tonks | nymphadora tonks
+Kreacher
+Buckbeak
+Fleur Delacour | fleur
+Viktor Krum | krum
+Gilderoy Lockhart | lockhart
+Quirrell | professor quirrell
+Trelawney | professor trelawney
+Slughorn | horace slughorn
+Filch | argus filch
+Moaning Myrtle | myrtle
+Nearly Headless Nick
+Fawkes
+Nagini
+Seamus Finnigan | seamus
+Dean Thomas
+Percy Weasley | percy
+Bill Weasley
+Charlie Weasley
+Oliver Wood
+Lavender Brown
+Parvati Patil | parvati
+Padma Patil | padma
+Pansy Parkinson | pansy
+Narcissa Malfoy | narcissa
+Kingsley Shacklebolt | kingsley
+Cornelius Fudge | fudge
+Rita Skeeter
+Flitwick | professor flitwick
+Sprout | professor sprout
+Madam Pomfrey | pomfrey
+Madam Hooch | hooch
+Aragog
+Fluffy
+Firenze
+Griphook
+Ollivander
+Fenrir Greyback | greyback
+Barty Crouch | barty crouch junior
+Igor Karkaroff | karkaroff
+Madame Maxime
+Colin Creevey
+Lee Jordan
+Angelina Johnson
+Katie Bell
+Aberforth Dumbledore | aberforth
+Xenophilius Lovegood | xenophilius
+Grindelwald | gellert grindelwald
+Peeves
+Crookshanks
+Mundungus Fletcher | mundungus
+`,Ja=`
+Iron Man
+The Avengers | avengers
+Avengers: Endgame | endgame
+Black Panther
+Spider-Man | spiderman
+Thor
+Guardians of the Galaxy | guardians
+Avengers: Infinity War | infinity war
+Captain America | captain america the first avenger, the first avenger
+Spider-Man: No Way Home | no way home
+Deadpool
+Doctor Strange | dr strange
+Thor: Ragnarok | ragnarok
+Ant-Man | antman
+Captain America: Civil War | civil war
+Black Widow
+Captain Marvel
+Spider-Man: Homecoming | homecoming
+Avengers: Age of Ultron | age of ultron
+Iron Man 2 | iron man two
+Iron Man 3 | iron man three
+Deadpool & Wolverine | deadpool and wolverine
+Shang-Chi | shang chi and the legend of the ten rings
+Captain America: The Winter Soldier | winter soldier, the winter soldier
+Spider-Man: Into the Spider-Verse | into the spider verse, spider verse
+X-Men | xmen
+Logan
+Venom
+The Incredible Hulk | hulk, incredible hulk
+Spider-Man: Far From Home | far from home
+Black Panther: Wakanda Forever | wakanda forever
+Thor: Love and Thunder | love and thunder
+Doctor Strange in the Multiverse of Madness | multiverse of madness
+Guardians of the Galaxy Vol. 2 | guardians 2, guardians of the galaxy 2, guardians of the galaxy volume 2
+Guardians of the Galaxy Vol. 3 | guardians 3, guardians of the galaxy 3, guardians of the galaxy volume 3
+Eternals | the eternals
+Ant-Man and the Wasp
+Thor: The Dark World | the dark world
+Fantastic Four | the fantastic four, fantastic four first steps, first steps
+Deadpool 2 | deadpool two
+Ant-Man and the Wasp: Quantumania | quantumania
+The Amazing Spider-Man | amazing spider man
+Spider-Man 2 | spider man two
+Spider-Man 3 | spider man three
+X-Men: Days of Future Past | days of future past
+The Wolverine | wolverine, x men origins wolverine
+X2 | x men 2, x men united
+Thunderbolts
+Captain America: Brave New World | brave new world
+Spider-Man: Across the Spider-Verse | across the spider verse
+X-Men: First Class | first class
+X-Men: Apocalypse | apocalypse
+Blade
+Big Hero 6 | big hero six
+Daredevil
+Ghost Rider
+Morbius
+Madame Web
+Kraven the Hunter | kraven
+Dark Phoenix
+The New Mutants | new mutants
+Elektra
+Howard the Duck
+The Punisher | punisher
+`,Oa=`
+Shake It Off
+Love Story
+Blank Space
+You Belong with Me
+Anti-Hero | anti hero
+Cruel Summer
+Bad Blood
+We Are Never Ever Getting Back Together | we are never getting back together, never ever getting back together
+I Knew You Were Trouble | trouble
+22 | twenty two
+Style
+Wildest Dreams
+Look What You Made Me Do
+All Too Well
+Lover
+Cardigan
+Our Song
+Teardrops on My Guitar
+Karma
+You Need to Calm Down
+Delicate
+Willow
+Red
+Fifteen
+August
+Enchanted
+Lavender Haze
+Fortnight
+The Fate of Ophelia | fate of ophelia
+Betty
+Exile
+Tim McGraw
+Picture to Burn
+White Horse
+Back to December
+Sparks Fly
+Welcome to New York
+Out of the Woods
+Ready for It
+Getaway Car
+Don't Blame Me
+Champagne Problems
+Bejeweled
+Is It Over Now
+Dear John
+Long Live
+Begin Again
+Everything Has Changed
+New Romantics
+End Game
+Gorgeous
+Paper Rings
+Cornelia Street
+The Archer
+No Body No Crime
+Marjorie
+Midnight Rain
+Mastermind
+Down Bad
+I Can Do It with a Broken Heart
+Who's Afraid of Little Old Me
+Opalite
+Daylight
+Mirrorball
+The Last Great American Dynasty | last great american dynasty
+Invisible String
+My Tears Ricochet
+Vigilante Shit
+Snow on the Beach
+Would've Could've Should've
+Death by a Thousand Cuts
+False God
+Dress
+Call It What You Want
+King of My Heart
+Holy Ground
+State of Grace
+Treacherous
+Haunted
+Better Than Revenge
+Hey Stephen
+Forever and Always
+Should've Said No
+Mary's Song
+Ronan
+`,ja=`
+Michael Scott | michael
+Dwight Schrute | dwight
+Jim Halpert | jim
+Pam Beesly | pam
+Kevin Malone | kevin
+Angela Martin | angela
+Stanley Hudson | stanley
+Creed Bratton | creed
+Andy Bernard | andy, nard dog
+Oscar Martinez | oscar
+Phyllis Vance | phyllis
+Kelly Kapoor | kelly
+Ryan Howard | ryan
+Toby Flenderson | toby
+Meredith Palmer | meredith
+Darryl Philbin | darryl
+Erin Hannon | erin
+Jan Levinson | jan
+Holly Flax | holly
+Gabe Lewis | gabe
+Robert California
+Nellie Bertram | nellie
+David Wallace
+Todd Packer | packer
+Roy Anderson | roy
+Karen Filippelli | karen
+Mose | mose schrute
+Bob Vance | bob vance vance refrigeration
+Jo Bennett
+Prison Mike
+Charles Miner
+Deangelo Vickers | deangelo
+Pete Miller | plop
+Clark Green | clark
+Hank | hank the security guard
+Nate
+Date Mike
+Michael Scarn
+Recyclops
+Josh Porter
+Carol Stills | carol
+Cece Halpert | cece
+Danny Cordray
+Val
+Cathy
+Hunter
+Sprinkles
+Lloyd Gross
+Brian the boom guy | brian
+Senator Lipton | the senator
+Broccoli Rob
+Helene Beesly | helene
+Luke Cooper
+Hidetoshi Hasagawa | hidetoshi
+Billy Merchant
+Madge
+Lonny
+Esther
+`,Va=`
+Scar
+Ursula
+Maleficent
+Jafar
+Cruella de Vil | cruella
+Captain Hook | hook
+Evil Queen | the evil queen, queen grimhilde
+Gaston
+Hades
+Mother Gothel | gothel
+Hans | prince hans
+Queen of Hearts
+Yzma
+Dr. Facilier | facilier, shadow man
+Wicked Stepmother | lady tremaine, evil stepmother
+Shere Khan
+Frollo | claude frollo
+Syndrome
+Shan Yu
+Lotso
+Governor Ratcliffe | ratcliffe
+Sid
+Randall
+Zurg | emperor zurg
+Hopper
+Ernesto de la Cruz | ernesto
+Tamatoa
+Kaa
+Clayton
+Stinky Pete | the prospector
+Bellwether
+King Candy | turbo
+Le Fou | lefou
+Mr. Smee | smee
+Kronk
+Iago
+The Hyenas | shenzi, banzai and ed
+Oogie Boogie
+Ratigan | professor ratigan
+Prince John
+Sheriff of Nottingham
+Madame Medusa
+Horned King
+Chernabog
+Edgar
+Stromboli
+Honest John
+Monstro
+Lucifer
+Flotsam and Jetsam
+Pain and Panic
+The Stepsisters | anastasia and drizella, drizella
+Waternoose
+Charles Muntz | muntz
+Chick Hicks
+Callaghan | yokai
+King Magnifico | magnifico
+Mor'du
+Auto
+Darla
+Te Ka
+Percival McLeach | mcleach
+Amos Slade
+Sykes
+`,Ya=`
+Mario
+Luigi
+Peach | princess peach
+Bowser | king koopa
+Yoshi
+Toad
+Donkey Kong | dk
+Wario
+Waluigi
+Daisy | princess daisy
+Rosalina
+Koopa Troopa | koopa
+Goomba
+Bowser Jr. | bowser junior
+Toadette
+Diddy Kong
+Shy Guy
+Boo | king boo
+Birdo
+Piranha Plant
+Bullet Bill
+Chain Chomp
+Lakitu
+Kamek | magikoopa
+Dry Bones
+Pauline
+Baby Mario
+Baby Luigi
+Baby Peach
+Captain Toad
+Cappy
+Luma
+Bob-omb | bobomb, bomb omb
+Hammer Bro | hammer bros
+Thwomp
+Wiggler
+Petey Piranha
+Blooper
+Cheep Cheep
+Funky Kong
+Dixie Kong
+Cranky Kong
+King K. Rool | king k rool
+Toadsworth
+Professor E. Gadd | e gadd
+Nabbit
+Monty Mole
+Pokey
+Buzzy Beetle
+Dry Bowser
+Metal Mario
+Pink Gold Peach
+Baby Daisy
+Baby Rosalina
+Whomp
+Lemmy
+Ludwig
+Iggy
+Wendy
+Morton
+Larry
+Roy
+King Bob-omb
+Fawful
+Geno
+Mallow
+Foreman Spike
+Poochy
+Wart
+Mouser
+`,$a=`
+Drake
+Kendrick Lamar | kendrick
+Kanye West | kanye, ye
+Eminem
+Jay-Z | jay z, hov
+Travis Scott | travis
+Lil Wayne | wayne
+Nicki Minaj | nicki
+Snoop Dogg | snoop
+Cardi B | cardi
+Tupac | 2pac, tupac shakur
+Biggie | notorious big, the notorious big, biggie smalls
+J. Cole | j cole, cole
+Future
+50 Cent | fifty cent
+Post Malone | post
+Lil Baby
+21 Savage | twenty one savage
+Megan Thee Stallion | megan the stallion, megan
+Tyler, the Creator | tyler the creator, tyler
+Playboi Carti | carti
+Doja Cat | doja
+Lil Uzi Vert | uzi, lil uzi
+A$AP Rocky | asap rocky, rocky
+Nas
+Dr. Dre | dre
+Ice Cube
+Kid Cudi | cudi
+Juice WRLD | juice world
+Pop Smoke
+Young Thug | thugger
+Gunna
+Lil Nas X
+Jack Harlow
+Mac Miller
+Chance the Rapper | chance
+Childish Gambino | donald glover
+DaBaby | da baby
+XXXTentacion | x
+Offset
+Quavo
+Pusha T
+Rick Ross
+Meek Mill
+2 Chainz | two chainz
+Big Sean
+Wiz Khalifa | wiz
+Ludacris
+T.I. | ti
+Busta Rhymes | busta
+Missy Elliott | missy
+Lauryn Hill
+Ice Spice
+GloRilla
+Sexyy Red | sexy red
+Latto
+Lil Durk | durk
+Polo G
+Roddy Ricch
+NBA YoungBoy | youngboy
+Kodak Black | kodak
+Chief Keef
+Lil Yachty | yachty
+Central Cee
+Logic
+Machine Gun Kelly | mgk
+Yeat
+Don Toliver
+Baby Keem
+JID
+Denzel Curry
+Vince Staples
+Earl Sweatshirt
+MF DOOM | doom
+Andr\xE9 3000 | andre 3000, andre three thousand
+Method Man
+Ghostface Killah | ghostface
+DMX
+Ja Rule
+Nelly
+Flo Rida
+Pitbull
+Macklemore
+G-Eazy | g eazy
+Queen Latifah
+LL Cool J
+Rakim
+KRS-One | krs one
+Big L
+Mos Def | yasiin bey
+Common
+Q-Tip
+Big Boi
+RZA
+Stormzy
+Skepta
+Lil Tecca
+Ken Carson
+Destroy Lonely
+Divine
+Badshah
+Hanumankind
+`,Ua=`
+Scream
+The Exorcist | exorcist
+Halloween
+It
+The Shining | shining
+A Nightmare on Elm Street | nightmare on elm street
+Friday the 13th | friday the thirteenth
+Get Out
+Saw
+The Conjuring | conjuring
+Jaws
+A Quiet Place | quiet place
+Psycho
+Paranormal Activity
+The Ring | ring
+Texas Chainsaw Massacre | the texas chainsaw massacre, texas chain saw massacre
+Hereditary
+Us
+Annabelle
+Insidious
+Child's Play | chucky
+Midsommar
+The Blair Witch Project | blair witch
+Nope
+Smile
+Alien
+The Silence of the Lambs | silence of the lambs
+Carrie
+Poltergeist
+The Purge | purge
+Final Destination
+Candyman
+The Babadook | babadook
+It Follows
+Sinister
+The Nun | nun
+The Grudge | grudge
+Rosemary's Baby
+The Omen | omen
+The Thing | thing
+Evil Dead | the evil dead
+Night of the Living Dead
+Dawn of the Dead
+28 Days Later | twenty eight days later
+Train to Busan
+World War Z
+Cabin in the Woods | the cabin in the woods
+Talk to Me
+Barbarian
+M3GAN | megan
+Terrifier
+Longlegs
+Pearl
+X
+The Witch | witch
+The Lighthouse | lighthouse
+Suspiria
+Hellraiser
+The Fly | fly
+An American Werewolf in London | american werewolf in london
+The Sixth Sense | sixth sense
+Signs
+The Others | others
+The Descent | descent
+Drag Me to Hell
+Jeepers Creepers
+I Know What You Did Last Summer
+The Strangers | strangers
+Happy Death Day
+Ready or Not
+The Invisible Man | invisible man
+Orphan
+Pet Sematary
+Misery
+Cujo
+Children of the Corn
+The Birds | birds
+Nosferatu
+Dracula
+Frankenstein
+The Mist | mist
+Sinners
+Weapons
+The Substance | substance
+Creep
+REC
+Audition
+Ringu
+Ju-On | ju on
+Let the Right One In
+Raw
+`,qa=`
+Home Alone
+Elf
+The Grinch | how the grinch stole christmas, grinch
+A Christmas Story | christmas story
+The Polar Express | polar express
+It's a Wonderful Life
+Rudolph the Red-Nosed Reindeer | rudolph
+Die Hard
+A Charlie Brown Christmas | charlie brown christmas
+Frosty the Snowman | frosty
+The Santa Clause | santa clause
+The Nightmare Before Christmas | nightmare before christmas
+Love Actually
+Christmas Vacation | national lampoon's christmas vacation
+Miracle on 34th Street | miracle on thirty fourth street
+Home Alone 2 | home alone two
+A Christmas Carol | christmas carol
+The Holiday | holiday
+Jingle All the Way
+Bad Santa
+Klaus
+Fred Claus
+Four Christmases
+The Muppet Christmas Carol | muppet christmas carol
+White Christmas
+Scrooged
+Arthur Christmas
+Noelle
+The Christmas Chronicles | christmas chronicles
+Last Christmas
+Deck the Halls
+Christmas with the Kranks
+The Family Stone | family stone
+Santa Claus Is Comin' to Town | santa claus is coming to town
+Spirited
+Violent Night
+Red One
+Jack Frost
+Gremlins
+Office Christmas Party
+The Best Man Holiday | best man holiday
+This Christmas
+A Christmas Prince | christmas prince
+The Princess Switch | princess switch
+Happiest Season
+Eight Crazy Nights
+Krampus
+Jingle Jangle
+Prancer
+The Shop Around the Corner | shop around the corner
+`,Za=`
+Chris Evans
+Chris Hemsworth
+Chris Pratt
+Chris Brown
+Chris Rock
+Chris Pine
+Chris Paul | cp3
+Chris Martin
+Christopher Nolan | chris nolan
+Chris Farley
+Chris Tucker
+Christian Bale
+Christina Aguilera
+Chris Christie
+Cristiano Ronaldo | ronaldo
+Christopher Columbus | columbus
+Chris Stapleton
+Chris Bosh
+Christopher Walken
+Chris Kyle
+Chris Cuomo
+Christian McCaffrey | cmc
+Chris Jericho
+Chris Cornell
+Christopher Reeve
+Chris Kattan
+Chris Meloni | christopher meloni
+Chris O'Donnell
+Chris Harrison
+Chris Wallace
+Chris Webber
+Chris Kirkpatrick
+Chris Hansen
+Christopher Lloyd
+Chris D'Elia
+Chris Jones
+Chris Godwin
+Chris Olave
+Christopher Lee
+Chris Isaak
+Christian Pulisic | pulisic
+Christina Applegate
+Christian Slater
+Chris Noth
+Chris Gayle
+`,Xa=`
+Harvard
+Yale
+Stanford
+MIT | massachusetts institute of technology
+Princeton
+Columbia
+NYU | new york university
+UCLA
+Berkeley | uc berkeley, cal
+Duke
+Penn | upenn, university of pennsylvania
+Cornell
+Brown
+Dartmouth
+Michigan | university of michigan, umich
+Notre Dame
+USC | university of southern california
+Georgetown
+Ohio State
+Alabama | bama
+Texas | ut austin, university of texas
+Northwestern
+University of Chicago | uchicago
+Florida | university of florida
+Penn State
+North Carolina | unc, chapel hill
+Georgia | uga
+Vanderbilt
+Johns Hopkins
+Carnegie Mellon | cmu
+Boston College | bc
+Boston University | bu
+Virginia | uva
+Georgia Tech
+Caltech
+Rice
+Emory
+Tufts
+Northeastern
+Wisconsin
+Purdue
+Illinois | uiuc
+Michigan State
+Indiana
+Oregon
+Washington | university of washington, u dub
+Arizona State | asu
+Texas A&M | a and m
+LSU | louisiana state
+Clemson
+Auburn
+Tennessee
+Florida State | fsu
+Miami | university of miami
+Syracuse
+Rutgers
+Maryland
+Villanova
+Gonzaga
+Baylor
+Oklahoma
+Kentucky
+Kansas
+Nebraska
+Iowa
+Minnesota
+Colorado | cu boulder
+Arizona
+Utah
+BYU | brigham young
+Pitt | pittsburgh
+Virginia Tech
+Wake Forest
+Tulane
+Wash U | washington university, washu
+Howard
+Barnard
+Fordham
+UC San Diego | ucsd
+UC Santa Barbara | ucsb
+UC Davis
+UC Irvine | uci
+San Diego State
+San Jose State
+Santa Clara
+Williams
+Amherst
+Swarthmore
+Pomona
+Wellesley
+Middlebury
+Bowdoin
+West Point | army
+Naval Academy | navy
+UMass | umass amherst
+UConn | connecticut
+Temple
+Drexel
+George Washington | gw
+American University
+Brandeis
+Lehigh
+Case Western
+Rochester
+RPI | rensselaer
+Stony Brook
+Binghamton
+Baruch
+Ole Miss | mississippi
+Arkansas
+South Carolina
+Missouri | mizzou
+Iowa State
+Texas Tech
+TCU
+SMU
+Houston
+Cincinnati
+Louisville
+Marquette
+DePaul
+Pepperdine
+Juilliard
+Morehouse
+Spelman
+`,Qa=`
+Computer science | cs, comp sci
+Business | business administration
+Psychology | psych
+Biology | bio
+Economics | econ
+Engineering
+English
+Nursing
+Math | mathematics
+Political science | poli sci
+History
+Finance
+Chemistry | chem
+Communications | comms
+Marketing
+Accounting
+Physics
+Art | fine arts
+Philosophy
+Mechanical engineering
+Sociology
+Education
+Pre-med | premed
+Electrical engineering
+Film | film studies, film and media studies
+Music
+Journalism
+Architecture
+Neuroscience
+Criminal justice | criminology
+Anthropology
+Theater | theatre, drama
+Civil engineering
+Chemical engineering
+Biomedical engineering | bme
+Environmental science
+International relations | international studies
+Statistics | stats
+Data science
+Art history
+Kinesiology | exercise science
+Public health
+Linguistics
+Religion | religious studies, theology
+Gender studies | women's studies
+Graphic design
+Information systems | information science
+Aerospace engineering
+Industrial engineering
+Biochemistry
+Pre-law | prelaw
+Classics
+Creative writing
+Astronomy | astrophysics
+Geology | earth science
+Geography
+Urban studies | urban planning
+Hospitality
+Supply chain
+Human resources
+Nutrition
+Social work
+Agriculture
+Marine biology
+Dance
+Fashion | fashion design
+Sports management
+Cognitive science
+Operations research
+Applied math
+Financial economics
+Comparative literature | comp lit
+African American studies
+East Asian studies
+American studies
+Sustainable development
+Actuarial science
+Forestry
+Viticulture
+Puppetry
+`,_a=`
+Bed | twin xl
+Desk
+Mini fridge | fridge
+Roommate
+Microwave
+Laptop | computer
+Posters
+Lamp | desk lamp
+Closet
+Chair | desk chair
+Fan
+TV
+Pillows | pillow
+Blanket | comforter
+Books | textbooks
+Dresser | drawers
+Laundry | laundry basket, hamper, dirty laundry
+Trash can | trash
+String lights | fairy lights, led lights
+Mirror
+Rug
+Shower caddy
+Backpack
+Snacks | food
+Ramen | instant noodles
+Window
+Door
+Phone charger | charger
+Speaker
+Whiteboard
+Futon | couch
+Bunk bed | loft
+Water bottle
+Coffee maker | keurig
+Clothes
+Shoes
+Towels | towel
+Flip flops | shower shoes
+Power strip | extension cord
+Headphones
+Alcohol | beer, handle
+Empty bottles
+Red solo cups | solo cups
+Tapestry
+Photos | pictures
+Plants | succulent
+Command strips | command hooks
+Air freshener | febreze
+Vacuum
+Brita
+Gaming console | xbox, playstation
+Smoke detector | smoke alarm
+RA
+Calendar
+Hangers
+Bean bag
+Fire alarm
+Mattress topper
+Kettle
+Rice cooker
+`,er=`
+Harlem
+SoHo
+Times Square
+Chelsea
+Upper East Side
+Upper West Side
+Greenwich Village | the village
+Williamsburg
+Chinatown
+Midtown
+Tribeca
+East Village
+West Village
+Lower East Side
+Financial District | fidi, wall street
+Little Italy
+Hell's Kitchen | hells kitchen
+Bushwick
+DUMBO
+Morningside Heights
+Brooklyn Heights
+Park Slope
+Astoria
+Flushing
+Washington Heights
+Murray Hill
+Koreatown | k town
+Meatpacking District | meatpacking
+Gramercy
+Flatiron
+Coney Island
+Long Island City | lic
+Bed-Stuy | bedford stuyvesant, bed stuy
+Crown Heights
+Greenpoint
+NoHo
+Nolita
+Hudson Yards
+Battery Park City | battery park
+Kips Bay
+East Harlem | spanish harlem
+Stuy Town | stuyvesant town
+Inwood
+Hamilton Heights
+Fort Greene
+Bay Ridge
+Flatbush
+Prospect Heights
+Jackson Heights
+Forest Hills
+Roosevelt Island
+Alphabet City
+Cobble Hill
+Carroll Gardens
+Red Hook
+Sunset Park
+Jamaica
+Riverdale
+Yorkville
+Lenox Hill
+Lincoln Square
+Sunnyside
+Brighton Beach
+Bensonhurst
+Gowanus
+Clinton Hill
+Two Bridges
+Manhattan Valley
+Sugar Hill
+Woodside
+Elmhurst
+Corona
+Ridgewood
+Rockaway | the rockaways, far rockaway
+Borough Park
+Canarsie
+Ditmas Park
+Mott Haven
+Fordham
+St. George
+`,ar=`
+Goldman Sachs | goldman
+JPMorgan | jp morgan, jpmorgan chase, chase
+Bank of America | bofa, b of a
+Morgan Stanley
+Wells Fargo
+Citi | citigroup, citibank
+Capital One
+Barclays
+Deutsche Bank | deutsche
+UBS
+BlackRock
+HSBC
+Credit Suisse
+Blackstone
+Fidelity
+Charles Schwab | schwab
+Citadel
+American Express | amex
+TD | td bank
+Vanguard
+Berkshire Hathaway | berkshire
+Lehman Brothers | lehman
+Merrill Lynch | merrill
+KKR
+Evercore
+Lazard
+Jefferies
+Point72 | point 72
+Jane Street
+Bridgewater
+Apollo
+Carlyle
+Bain Capital
+Two Sigma
+Moelis
+Centerview
+Houlihan Lokey | houlihan
+PJT | pjt partners
+Perella Weinberg | pwp
+RBC | royal bank of canada
+BNP Paribas | bnp
+Nomura
+Mizuho
+Santander
+PNC
+US Bank
+Truist
+Ally
+Discover
+Robinhood
+Bear Stearns
+Silicon Valley Bank | svb
+State Street
+BNY | bny mellon, bank of new york
+Renaissance | renaissance technologies, rentech
+D.E. Shaw | de shaw
+Millennium
+Rothschild
+Guggenheim
+William Blair
+Raymond James
+Stifel
+Piper Sandler
+Baird
+BMO
+Scotiabank
+Societe Generale | socgen
+Standard Chartered
+Macquarie
+Northern Trust
+T. Rowe Price
+PIMCO
+Tiger Global
+Sequoia
+Andreessen Horowitz | a16z
+Warburg Pincus
+TPG
+Ares
+Oaktree
+Elliott
+Pershing Square
+Susquehanna | sig
+Hudson River Trading | hrt
+Jump Trading
+Optiver
+DRW
+Virtu
+Walleye
+FBN Securities | fbn
+`,rr=`
+Apple
+Google | alphabet
+Microsoft
+Amazon
+Meta | facebook
+Tesla
+Netflix
+Nvidia
+OpenAI | open ai
+Samsung
+Twitter | x
+Uber
+TikTok | bytedance
+IBM
+Intel
+Spotify
+Airbnb
+Snapchat | snap
+Oracle
+Salesforce
+Adobe
+Anthropic
+Sony
+Dell
+HP | hewlett packard
+AMD
+Cisco
+Zoom
+PayPal
+SpaceX
+Reddit
+LinkedIn
+Pinterest
+Lyft
+DoorDash
+Slack
+Stripe
+Shopify
+Palantir
+Qualcomm
+Nintendo
+Huawei
+Alibaba
+Tencent
+TSMC
+Xiaomi
+Baidu
+Dropbox
+Coinbase
+Discord
+Twitch
+GitHub
+Figma
+Notion
+Canva
+Yahoo
+eBay
+Instacart
+Square
+Robinhood
+Roblox
+Duolingo
+Epic Games
+Broadcom
+Micron
+ASML
+SAP
+Lenovo
+LG
+Nokia
+BlackBerry
+Atlassian
+Snowflake
+Databricks
+Cloudflare
+Intuit
+Workday
+ServiceNow
+Etsy
+Zillow
+Yelp
+Waymo
+Rivian
+DeepMind
+Perplexity
+Mistral
+Scale AI
+Ramp
+Rippling
+Plaid
+Cursor
+Vercel
+Supabase
+Texas Instruments
+Garmin
+GoPro
+Fitbit
+AOL
+MySpace
+Mozilla
+Red Hat
+Okta
+Twilio
+Asus
+Acer
+`,or=`
+Elon Musk | elon, musk
+Jeff Bezos | bezos
+Bill Gates | gates
+Mark Zuckerberg | zuckerberg, zuck
+Warren Buffett | buffett
+Donald Trump | trump
+Taylor Swift
+Oprah Winfrey | oprah
+Jay-Z | jay z
+Kim Kardashian
+Michael Jordan
+Mark Cuban | cuban
+Rihanna
+LeBron James | lebron
+Bernard Arnault | arnault
+Larry Ellison | ellison
+Michael Bloomberg | bloomberg, mike bloomberg
+Jensen Huang | jensen
+Steve Ballmer | ballmer
+Larry Page
+Sergey Brin
+Mukesh Ambani | ambani
+Richard Branson | branson
+Bruce Wayne | batman
+Tony Stark | iron man
+Tiger Woods
+Steven Spielberg | spielberg
+George Lucas
+Peter Thiel | thiel
+Ken Griffin
+Steve Cohen
+Ray Dalio | dalio
+George Soros | soros
+Jamie Dimon | dimon
+Phil Knight
+Michael Dell
+Carlos Slim
+Gautam Adani | adani
+Jack Ma
+Rupert Murdoch | murdoch
+Charles Koch | koch
+Alice Walton
+MacKenzie Scott
+Laurene Powell Jobs
+Bill Ackman | ackman
+Carl Icahn | icahn
+Stephen Schwarzman | schwarzman
+David Tepper | tepper
+Jerry Jones
+Robert Kraft
+Tyler Perry
+Magic Johnson
+Selena Gomez
+Jerry Seinfeld | seinfeld
+Bruce Springsteen | springsteen
+Paul McCartney
+Roger Federer | federer
+Cristiano Ronaldo | ronaldo
+Scrooge McDuck
+Mr. Burns | montgomery burns
+Richie Rich
+Logan Roy
+Jack Dorsey
+Evan Spiegel
+Reed Hastings
+Eric Schmidt
+Daniel Ek
+Brian Chesky
+Travis Kalanick
+Marc Benioff | benioff
+Marc Andreessen
+Reid Hoffman
+Vinod Khosla
+Dustin Moskovitz
+Eduardo Saverin
+Changpeng Zhao | cz
+Brian Armstrong
+Masayoshi Son
+Amancio Ortega
+Li Ka-shing
+Lakshmi Mittal
+Shiv Nadar
+Azim Premji
+Stan Kroenke
+Jim Walton
+Rob Walton
+Ralph Lauren
+Miuccia Prada
+Zhang Yiming
+Peter Jackson
+`,nr=`
+Bitcoin | btc
+Ethereum | eth, ether
+Dogecoin | doge
+Solana | sol
+XRP | ripple
+Tether | usdt
+Shiba Inu | shib
+Cardano | ada
+USDC | usd coin
+Litecoin
+BNB | binance coin, binance
+Polkadot
+Avalanche | avax
+Chainlink
+Polygon | matic
+Bitcoin Cash
+Monero
+Stellar | xlm
+Pepe | pepe coin
+Trump coin | trump
+Tron
+Uniswap
+Toncoin
+Cosmos
+Luna | terra
+SafeMoon
+Bonk
+Dogwifhat | wif
+Floki
+Hedera | hbar
+Aptos
+Sui
+Arbitrum
+Optimism
+Filecoin
+Algorand
+Tezos
+EOS
+Zcash
+Dash
+Ethereum Classic
+VeChain
+Dai
+Aave
+Internet Computer | icp
+Hyperliquid
+Render
+Injective
+Celestia
+Kaspa
+Worldcoin
+ApeCoin
+Decentraland | mana
+The Sandbox
+Axie Infinity | axie
+Helium
+Chia
+IOTA
+Fartcoin
+FTT
+`,ir=`
+Python
+Java
+JavaScript | js
+C++ | c plus plus, cpp
+C | c language
+HTML
+C# | c sharp
+SQL | sequel
+Swift
+Ruby
+Go | golang
+Rust
+PHP
+TypeScript
+R | r language
+Kotlin
+MATLAB
+CSS
+Scratch
+Assembly
+Perl
+Scala
+Bash | shell
+Haskell
+Lua
+Dart
+Objective-C | objective c
+Fortran
+COBOL
+Pascal
+BASIC | visual basic
+Lisp
+Julia
+OCaml
+Elixir
+Erlang
+Clojure
+F# | f sharp
+Groovy
+Zig
+Solidity
+Prolog
+Ada
+Scheme
+Racket
+Smalltalk
+VBA
+PowerShell
+Verilog
+Delphi
+APL
+Nim
+Crystal
+Elm
+Hack
+Logo
+Mojo
+Carbon
+`,tr=`
+Virat Kohli | kohli, virat
+Sachin Tendulkar | tendulkar, sachin
+MS Dhoni | dhoni, mahendra singh dhoni
+Rohit Sharma | rohit
+AB de Villiers | de villiers, abd
+Jasprit Bumrah | bumrah
+Ben Stokes | stokes
+Steve Smith
+Chris Gayle | gayle
+Shane Warne | warne
+Babar Azam | babar
+Kane Williamson | williamson
+Ricky Ponting | ponting
+Brian Lara | lara
+Hardik Pandya | hardik, pandya
+KL Rahul
+Ravindra Jadeja | jadeja
+Rishabh Pant | pant
+Shubman Gill | gill
+Yuvraj Singh | yuvraj
+Virender Sehwag | sehwag
+Rahul Dravid | dravid
+Sourav Ganguly | ganguly
+Kapil Dev
+Sunil Gavaskar | gavaskar
+David Warner | warner
+Pat Cummins | cummins
+Glenn Maxwell | maxwell
+Joe Root | root
+Jos Buttler | buttler
+Mitchell Starc | starc
+Anil Kumble | kumble
+Suryakumar Yadav | surya
+Ravichandran Ashwin | ashwin
+Andre Russell | russell
+Rashid Khan
+Lasith Malinga | malinga
+Kumar Sangakkara | sangakkara
+Wasim Akram | akram
+Imran Khan
+Shahid Afridi
+Shoaib Akhtar | akhtar
+Jacques Kallis | kallis
+Dale Steyn | steyn
+Don Bradman | bradman
+Adam Gilchrist | gilchrist
+Glenn McGrath | mcgrath
+Muttiah Muralitharan | muralitharan, murali
+James Anderson | jimmy anderson
+Stuart Broad | broad
+Kevin Pietersen | pietersen
+Andrew Flintoff | flintoff, freddie flintoff
+Jofra Archer | archer
+Shakib Al Hasan | shakib
+Mahela Jayawardene | jayawardene
+Kagiso Rabada | rabada
+Quinton de Kock | de kock
+Trent Boult | boult
+Brendon McCullum | mccullum
+Viv Richards | vivian richards
+Kieron Pollard | pollard
+Sunil Narine | narine
+Dwayne Bravo
+Yashasvi Jaiswal | jaiswal
+Mohammed Shami | shami
+Mohammed Siraj | siraj
+Shikhar Dhawan | dhawan
+Suresh Raina | raina
+Gautam Gambhir | gambhir
+Harbhajan Singh | harbhajan, bhajji
+Zaheer Khan | zaheer
+VVS Laxman | laxman
+Travis Head
+Marnus Labuschagne | labuschagne
+Shaheen Afridi | shaheen
+Mohammad Rizwan | rizwan
+Heinrich Klaasen | klaasen
+Faf du Plessis | faf
+Hashim Amla | amla
+Ian Botham | botham
+Garfield Sobers | sobers, gary sobers
+Dinesh Karthik | dk
+Washington Sundar
+Krishnamachari Srikkanth | srikkanth
+`,sr=`
+Real Madrid
+Barcelona | barca, fc barcelona
+Manchester United | man united, man u
+Liverpool
+Manchester City | man city
+Chelsea
+Arsenal
+Bayern Munich | bayern
+PSG | paris saint germain, paris
+Juventus | juve
+Tottenham | spurs, tottenham hotspur
+AC Milan | milan
+Inter Milan | inter
+Inter Miami
+Atl\xE9tico Madrid | atletico madrid, atletico
+Borussia Dortmund | dortmund
+Ajax
+Napoli
+Newcastle | newcastle united
+Roma | as roma
+Benfica
+Porto
+Celtic
+Rangers
+Aston Villa
+West Ham
+Everton
+Leicester | leicester city
+Al Nassr
+LA Galaxy
+LAFC
+Wrexham
+Sevilla
+Valencia
+Bayer Leverkusen | leverkusen
+RB Leipzig | leipzig
+Marseille
+Lyon
+Monaco
+Sporting | sporting lisbon
+Boca Juniors | boca
+River Plate
+Flamengo
+Santos
+Palmeiras
+Corinthians
+Leeds | leeds united
+Brighton
+Crystal Palace
+Wolves | wolverhampton
+Fulham
+Nottingham Forest
+Brentford
+Bournemouth
+Atalanta
+Lazio
+Fiorentina
+Villarreal
+Real Sociedad
+Athletic Bilbao | athletic club
+Real Betis | betis
+Galatasaray
+Fenerbah\xE7e | fenerbahce
+PSV | psv eindhoven
+Feyenoord
+Club Am\xE9rica | club america
+Chivas | guadalajara
+Al Hilal
+NYCFC | new york city fc
+New York Red Bulls | red bulls
+Seattle Sounders | sounders
+Atlanta United
+San Jose Earthquakes | quakes
+Sunderland
+Burnley
+Shakhtar Donetsk | shakhtar
+Mohun Bagan
+East Bengal
+Kerala Blasters
+Chennaiyin | chennaiyin fc
+`,lr=`
+Swimming
+Gymnastics
+Track and field | track, athletics, running, sprinting, marathon
+Basketball
+Soccer | football
+Tennis
+Volleyball
+Diving
+Boxing
+Wrestling
+Figure skating | ice skating
+Skiing | alpine skiing, downhill skiing
+Hockey | ice hockey
+Snowboarding
+Cycling
+Golf
+Rowing
+Fencing
+Archery
+Weightlifting
+Judo
+Taekwondo
+Table tennis | ping pong
+Badminton
+Water polo
+Beach volleyball
+Curling
+Bobsled | bobsleigh
+Surfing
+Skateboarding
+Speed skating
+Luge
+Breakdancing | breaking
+Equestrian | horse riding, dressage
+Sailing
+Shooting
+Triathlon
+Rugby | rugby sevens
+Field hockey
+Handball
+Rock climbing | climbing, sport climbing
+Canoeing | kayaking, canoe, kayak
+Skeleton
+Synchronized swimming | artistic swimming
+Trampoline
+Biathlon
+Ski jumping
+Cross-country skiing | cross country skiing
+BMX
+Mountain biking
+Baseball | softball
+Karate
+Pentathlon | modern pentathlon
+Rhythmic gymnastics
+Freestyle skiing | moguls
+Short track
+Nordic combined
+Cricket
+Lacrosse
+Flag football
+Squash
+Ski mountaineering
+`,cr=`
+New York Yankees | yankees
+Los Angeles Dodgers | dodgers
+Boston Red Sox | red sox
+Chicago Cubs | cubs
+San Francisco Giants | giants, sf giants
+New York Mets | mets
+Atlanta Braves | braves
+Houston Astros | astros
+Philadelphia Phillies | phillies
+St. Louis Cardinals | cardinals
+Toronto Blue Jays | blue jays
+San Diego Padres | padres
+Chicago White Sox | white sox
+Los Angeles Angels | angels
+Detroit Tigers | tigers
+Baltimore Orioles | orioles
+Seattle Mariners | mariners
+Texas Rangers | rangers
+Cleveland Guardians | guardians, cleveland indians
+Minnesota Twins | twins
+Kansas City Royals | royals
+Pittsburgh Pirates | pirates
+Cincinnati Reds | reds
+Milwaukee Brewers | brewers
+Athletics | oakland athletics, oakland a's
+Washington Nationals | nationals, nats
+Arizona Diamondbacks | diamondbacks, d backs
+Colorado Rockies | rockies
+Miami Marlins | marlins
+Tampa Bay Rays | rays
+`,ur=`France, Germany, Italy, Spain, United Kingdom, Portugal, Greece, Netherlands, Switzerland, Sweden, Ireland, Belgium, Norway, Poland, Austria,
+Denmark, Russia, Finland, Ukraine, Croatia, Iceland, Czech Republic, Hungary, Romania, Turkey, Serbia, Bulgaria, Slovakia, Slovenia, Luxembourg, Monaco,
+Vatican City, Estonia, Latvia, Lithuania, Belarus, Albania, Malta, Cyprus, Bosnia and Herzegovina, Montenegro, North Macedonia, Moldova, Kosovo, Liechtenstein, Andorra, San Marino`,hr="Russia, India, Mongolia, North Korea, Vietnam, Pakistan, Nepal, Kazakhstan, Afghanistan, Myanmar, Laos, Bhutan, Kyrgyzstan, Tajikistan",dr=`Switzerland, Austria, Mongolia, Nepal, Afghanistan, Bolivia, Paraguay, Kazakhstan, Hungary, Czech Republic, Ethiopia, Uganda, Luxembourg, Zimbabwe,
+Zambia, Serbia, Slovakia, Vatican City, Belarus, Uzbekistan, Chad, Mali, Niger, Rwanda, Botswana, Laos, Bhutan, Liechtenstein, Andorra, San Marino, Malawi,
+South Sudan, Burkina Faso, Burundi, Central African Republic, Lesotho, Eswatini, Moldova, North Macedonia, Kosovo, Armenia, Azerbaijan, Kyrgyzstan, Tajikistan, Turkmenistan`,pr=`Spain, Mexico, Argentina, Colombia, Cuba, Peru, Chile, Venezuela, Costa Rica, Dominican Republic, Ecuador, Guatemala, Panama, Bolivia, Uruguay,
+Paraguay, Honduras, El Salvador, Nicaragua, Equatorial Guinea`,mr=`
+Boston
+Atlanta
+Austin
+Phoenix
+Denver
+Sacramento
+Honolulu
+Nashville
+Albany
+Salt Lake City
+Oklahoma City
+Indianapolis
+Columbus
+Raleigh
+Richmond
+Tallahassee
+Baton Rouge
+Little Rock
+Boise
+Santa Fe
+Juneau
+Madison
+Montgomery
+Lansing
+Springfield
+Des Moines
+Hartford
+Providence
+Trenton
+Annapolis
+Topeka
+Lincoln
+Cheyenne
+Helena
+Bismarck
+Olympia
+Salem
+Carson City
+Harrisburg
+Dover
+Charleston
+Columbia
+Jackson
+Saint Paul | st paul
+Jefferson City
+Frankfort
+Concord
+Montpelier
+Augusta
+Pierre
+`,gr=`
+Alpha
+Beta
+Gamma
+Delta
+Omega
+Pi | pie
+Sigma
+Theta
+Epsilon
+Lambda
+Kappa
+Phi | fi, fie
+Psi | sigh
+Zeta
+Omicron
+Mu | mew, moo
+Chi | kai
+Tau | tao
+Rho | row
+Eta
+Iota
+Nu
+Xi | zai, ksi
+Upsilon
+`,yr=`
+Zeus
+Poseidon
+Hades
+Athena
+Apollo
+Aphrodite
+Ares
+Hermes
+Artemis
+Hera
+Dionysus
+Hercules | heracles
+Hephaestus
+Demeter
+Persephone
+Eros | cupid
+Nike
+Hestia
+Cronus | kronos
+Gaia
+Pan
+Atlas
+Prometheus
+Helios
+Nyx
+Hecate
+Nemesis
+Morpheus
+Hypnos
+Thanatos
+Uranus | ouranos
+Rhea
+Iris
+Eris
+Selene
+Eos
+Asclepius
+Tyche
+Hebe
+Chaos
+Triton
+Aeolus
+Oceanus
+Hyperion
+Themis
+Mnemosyne
+Leto
+Metis
+Phobos
+Deimos
+Tartarus
+Erebus
+Harmonia
+Pontus
+`,br=`
+Shark
+Dolphin
+Whale
+Octopus
+Jellyfish
+Crab
+Starfish | sea star
+Sea turtle | turtle
+Lobster
+Seahorse
+Shrimp
+Squid
+Clownfish | nemo
+Stingray | ray
+Seal
+Eel
+Orca | killer whale
+Pufferfish | puffer fish, blowfish
+Tuna
+Salmon
+Sea lion
+Swordfish
+Oyster
+Clam
+Krill
+Manta ray
+Sea urchin | urchin
+Coral
+Walrus
+Sea otter | otter
+Penguin
+Anglerfish | angler fish
+Great white shark | great white
+Blue whale
+Humpback whale | humpback
+Narwhal
+Beluga | beluga whale
+Hammerhead | hammerhead shark
+Barracuda
+Marlin
+Manatee
+Sea cucumber
+Sea anemone | anemone
+Cuttlefish
+Mussel
+Scallop
+Hermit crab
+Barnacle
+Moray eel
+Giant squid
+Whale shark
+Sperm whale
+Sea snake
+Sea slug | nudibranch
+Sea sponge | sponge
+Lionfish
+Flounder
+Mahi mahi
+Grouper
+Nautilus
+Horseshoe crab
+Dugong
+Sea dragon | leafy sea dragon
+Mantis shrimp
+Man o' war | portuguese man of war, man of war
+Sunfish | mola mola
+Blobfish
+Colossal squid
+Vampire squid
+Oarfish
+Coelacanth
+Goblin shark
+Greenland shark
+Dumbo octopus
+Gulper eel
+Viperfish
+Lanternfish
+Giant isopod | isopod
+Sea pig
+Sea angel
+Siphonophore
+`,fr=`
+Golden retriever | golden
+Labrador | lab, labrador retriever
+German shepherd
+Poodle
+Bulldog | english bulldog
+Chihuahua
+Husky | siberian husky
+Pug
+Beagle
+Pit bull | pitbull
+Dachshund | wiener dog, weiner dog
+Rottweiler
+Corgi
+French bulldog | frenchie
+Great Dane
+Dalmatian
+Boxer
+Yorkie | yorkshire terrier
+Shih tzu
+Doberman | doberman pinscher
+Pomeranian
+Border collie
+Cocker spaniel
+Australian shepherd | aussie
+Greyhound
+Saint Bernard | st bernard
+Shiba inu | shiba
+Maltese
+Goldendoodle
+Bernese mountain dog | bernese
+Basset hound
+Boston terrier
+Jack Russell | jack russell terrier
+Collie
+Bloodhound
+Mastiff
+Akita
+Samoyed
+Newfoundland
+Great Pyrenees
+Cavalier King Charles spaniel | cavalier
+Havanese
+Bichon frise | bichon
+Schnauzer
+Scottish terrier | scottie
+Westie | west highland terrier
+Whippet
+Weimaraner
+Vizsla
+Pointer
+Irish setter
+Sheepdog | old english sheepdog
+Chow chow
+Shar pei
+Labradoodle
+Cockapoo
+Malamute | alaskan malamute
+Bull terrier
+Rhodesian ridgeback
+Papillon
+Pekingese
+Lhasa apso
+Belgian Malinois | malinois
+Cane corso
+Irish wolfhound
+Afghan hound
+Saluki
+Basenji
+Airedale
+Springer spaniel
+Brittany
+Blue heeler | australian cattle dog
+Catahoula
+Keeshond
+Xoloitzcuintli | xolo
+Komondor
+Borzoi
+Leonberger
+Indian pariah dog | indie
+`,kr=`
+Guitar | acoustic guitar
+Piano
+Drums | drum
+Violin
+Flute
+Trumpet
+Saxophone | sax
+Bass | bass guitar
+Clarinet
+Cello
+Trombone
+Ukulele
+Harp
+Tuba
+Electric guitar
+Keyboard
+Banjo
+Harmonica
+Viola
+Oboe
+Recorder
+Xylophone
+Triangle
+Tambourine
+Accordion
+French horn
+Bagpipes
+Organ
+Bongos
+Cymbals
+Maracas
+Mandolin
+Kazoo
+Double bass | upright bass
+Piccolo
+Bassoon
+Synthesizer | synth
+Cowbell
+Sitar
+Tabla
+Fiddle
+Marimba
+Snare drum | snare
+Steel drum
+Didgeridoo
+Glockenspiel
+Kalimba
+Lute
+Harpsichord
+Theremin
+Ocarina
+Pan flute
+Castanets
+Gong
+Timpani
+Vibraphone
+Dulcimer
+Zither
+Erhu
+Koto
+Djembe
+Conga
+Euphonium
+Cornet
+Bugle
+Melodica
+Hurdy-gurdy | hurdy gurdy
+Veena
+Mridangam
+Shehnai
+Harmonium
+Dhol
+`,Sr=`
+Blue
+Red
+Green
+Yellow
+Purple
+Orange
+Pink
+Black
+White
+Brown
+Gray | grey
+Gold
+Silver
+Turquoise
+Teal
+Navy | navy blue
+Maroon
+Violet
+Indigo
+Magenta
+Cyan
+Beige
+Tan
+Lavender
+Burgundy
+Lime | lime green
+Peach
+Mint
+Coral
+Cream
+Olive
+Crimson
+Scarlet
+Aqua
+Bronze
+Rose
+Salmon
+Fuchsia
+Mauve
+Khaki
+Ivory
+Charcoal
+Lilac
+Periwinkle
+Mustard
+Emerald
+Ruby
+Sapphire
+Amber
+Copper
+Plum
+Taupe
+Chartreuse
+Ochre
+Sienna | burnt sienna
+Cerulean
+Vermilion
+Puce
+Azure
+Ecru
+Sepia
+Umber
+Viridian
+Celadon
+Cerise
+Columbia blue
+`,Cr=`
+Blackjack | 21, twenty one
+Poker | texas hold em
+Roulette
+Slots | slot machines, slot machine
+Craps
+Baccarat
+Bingo
+Keno
+Sports betting | sportsbook
+Three card poker
+Video poker
+Pai gow | pai gow poker
+War
+Wheel of fortune | big six
+Let it ride
+Sic bo
+Caribbean stud
+Horse racing | horse betting
+Omaha
+Pachinko
+Scratch offs | lottery
+Spanish 21
+Faro
+Teen patti
+Andar bahar
+`,wr=`
+Gucci
+Louis Vuitton | lv
+Chanel
+Rolex
+Prada
+Herm\xE8s | hermes
+Dior
+Versace
+Ferrari
+Burberry
+Balenciaga
+Cartier
+Tiffany | tiffany and co
+Lamborghini
+Yves Saint Laurent | ysl, saint laurent
+Fendi
+Armani | giorgio armani
+Porsche
+Rolls-Royce | rolls royce
+Bentley
+Givenchy
+Valentino
+Tom Ford
+Dolce & Gabbana | dolce and gabbana, dolce
+Bottega Veneta | bottega
+Goyard
+Patek Philippe | patek
+Omega
+Moncler
+Canada Goose
+Ralph Lauren
+Maserati
+Bugatti
+Bulgari | bvlgari
+Van Cleef | van cleef and arpels
+Loro Piana
+Celine
+Loewe
+Miu Miu
+Off-White | off white
+Audemars Piguet | ap
+Richard Mille
+Hublot
+Tag Heuer | tag
+Chrome Hearts
+Brunello Cucinelli | cucinelli
+Christian Louboutin | louboutin, red bottoms
+Jimmy Choo
+Montblanc
+Harry Winston
+McLaren
+Aston Martin
+Zegna
+Berluti
+Brioni
+Kiton
+`,Mr=`
+Nike
+Adidas
+Jordan | air jordan, jordans
+Converse
+Vans
+New Balance
+Puma
+Reebok
+Crocs
+Skechers
+Under Armour
+Timberland | timbs
+Doc Martens | dr martens, docs
+Uggs | ugg
+Birkenstock | birkenstocks
+Asics
+Hoka
+On Cloud | on running, on clouds
+Yeezy
+Brooks
+Fila
+Sperry
+Clarks
+Toms
+Steve Madden
+Allbirds
+Saucony
+Salomon
+Merrell
+Golden Goose
+Louboutin | christian louboutin
+Jimmy Choo
+Cole Haan
+Allen Edmonds
+Keds
+Hey Dude
+Onitsuka Tiger
+Mizuno
+Teva
+Chacos
+Rainbow
+Florsheim
+Johnston & Murphy | johnston and murphy
+Bata
+`;function lo(e,a){let r=e/a;return r<.3?1:r<.55?2:r<.77?3:r<.92?4:5}var co=e=>e?e.split(",").map(a=>a.trim()).filter(Boolean):[];function Ce(e){let[a,r]=e.split("|").map(o=>o.trim());return{name:a,aliases:co(r)}}function q(e){return e.map((a,r)=>({id:r,name:a.name,aliases:a.aliases,tier:lo(r,e.length)}))}var Br=e=>e.split(`
+`).map(a=>a.trim()).filter(Boolean),t=e=>q(Br(e).map(Ce)),vr=Br($e).map(e=>e.split("||").map(a=>a.trim())),Se=vr.map(e=>Ce(e[0])),uo=new Set(`Egypt, South Africa, Kenya, Nigeria, Morocco, Ethiopia, Ghana, Algeria, Libya, Tunisia, Sudan, Somalia,
 Uganda, Tanzania, Zimbabwe, Madagascar, Senegal, Cameroon, Ivory Coast, DR Congo, Angola, Mozambique, Zambia, Rwanda, Mali,
 Niger, Chad, Botswana, Namibia, Malawi, Liberia, Sierra Leone, Togo, Benin, Burkina Faso, Guinea, Gabon, Republic of the Congo,
 South Sudan, Eritrea, Djibouti, Burundi, Lesotho, Eswatini, Mauritania, Mauritius, Gambia, Central African Republic,
-Equatorial Guinea, Guinea-Bissau, Cape Verde, Seychelles, Comoros, Sao Tome and Principe`.split(",").map(e=>e.trim())),A=[{id:"breakfast",prompt:"Breakfast food",answers:g(Xe)},{id:"wheels",prompt:"Thing with wheels",answers:g(oa)},{id:"fears",prompt:"Something people are afraid of",answers:g(pa)},{id:"pizza",prompt:"Pizza topping",answers:g(ea)},{id:"pairs",prompt:"Thing that comes in pairs",answers:g(la)},{id:"pirates",prompt:"Something to do with pirates",answers:g(ma)},{id:"plugIn",prompt:"Thing you plug in",answers:g(ra)},{id:"iceCream",prompt:"Ice cream flavor",answers:g(aa)},{id:"beach",prompt:"Thing you find at a beach",answers:g(da)},{id:"uniforms",prompt:"Job with a uniform",answers:g(ga)},{id:"redFood",prompt:"Food that\u2019s red",answers:g(na)},{id:"buttons",prompt:"Thing that has buttons",answers:g(ia)},{id:"collect",prompt:"Thing people collect",answers:g(ca)},{id:"eggWays",prompt:"Way to cook an egg",answers:g(ta)},{id:"camping",prompt:"Thing you take camping",answers:g(ha)},{id:"melts",prompt:"Thing that melts",answers:g(sa)},{id:"wallet",prompt:"Thing kept in a wallet",answers:g(ua)},{id:"shells",prompt:"Animal with a shell",answers:g(fa)},{id:"ballSports",prompt:"Sport played with a ball",answers:g(ba)},{id:"dances",prompt:"Kind of dance",answers:g(ya)},{id:"boardGames",prompt:"Board game",answers:g(ka)},{id:"animated",prompt:"Animated movie",answers:g(Sa)},{id:"superheroes",prompt:"Superhero",answers:g(wa)},{id:"sitcoms",prompt:"TV sitcom",answers:g(Ca)},{id:"animals",prompt:"Animal",answers:g(Ze)},{id:"fruits",prompt:"Fruit",answers:g(Ue)},{id:"vegetables",prompt:"Vegetable",answers:g(qe)},{id:"sports",prompt:"Sport",answers:g(Qe)},{id:"cars",prompt:"Car brand",answers:g(_e)},{id:"countries",prompt:"Country",answers:Q(va)},{id:"africa",prompt:"Country in Africa",answers:Q(va.filter(e=>lt.has(e.name)))},{id:"capitals",prompt:"Capital city",answers:Q(Ta.map(e=>ye(e[1])))},{id:"states",prompt:"US state",answers:g(Oe)},{id:"nba",prompt:"NBA team",answers:g(Je)},{id:"nfl",prompt:"NFL team",answers:g(Ve)},{id:"presidents",prompt:"US president",answers:g(je)},{id:"elements",prompt:"Chemical element",answers:g(Ye)}];var s=e=>document.getElementById(e),w=e=>String(e).replace(/[&<>"']/g,a=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[a]),x=()=>performance.now(),ct=e=>e.replace(/\b[a-z]/g,a=>a.toUpperCase()),E=(e,a)=>`${e} ${a}${e===1?"":"s"}`,U=e=>`${e.toLocaleString("en-US")}m`;function Se(e){if(/^something\b/i.test(e))return`Name ${e[0].toLowerCase()}${e.slice(1)}`;let a=e.split(" ")[0],t=a.length>1&&a===a.toUpperCase();return`Name ${/^(NBA|NFL)\b/.test(e)||!/^US\b/.test(e)&&/^[aeiou]/i.test(e)?"an":"a"} ${t?e:e[0].toLowerCase()+e.slice(1)}`}var ut=["....S...S...S...",".....YYYYYYY....",".S.YYYYOYYYYY.S.","...YYOYYYYYYYY..","O.YYYYYYYOYWKY..","OOYYYYYYYYYWKYY.","OOYYOYYYYYYYYYPP","O.YYYYWWWWWWYYPP","...YWWWWWWWWWY..",".S.WWWWWWWWWW.S.",".....WWWWWWW....","....S...S...S..."],Ba={Y:"#f6c945",O:"#d98a1e",W:"#fff1c2",K:"#0a1428",S:"#ffffff",P:"#ff8fa3"},Da=`<svg viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">${ut.map((e,a)=>[...e].map((t,n)=>Ba[t]?`<rect x="${n}" y="${a}" width="1" height="1" fill="${Ba[t]}"/>`:"").join("")).join("")}</svg>`;for(let e of document.querySelectorAll(".puffer"))e.innerHTML=Da;var X=new URLSearchParams(location.search).get("dev")==="fast",Pa=X?500:3500,Fa=X?600:3200,dt=1500,ht=300,we=10,Aa=["#ffd84d","#7fd1ff","#ff9ec0","#8ce0a0","#ffa24d","#c3a6ff","#5fe0d0","#ff8573","#d3e65c","#e9e2d5"],Y=e=>Aa[e%Aa.length],Ga="krillion-drinking.v1",Wa=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1,d={names:["",""],clock:30,lives:3,sound:!Wa,continuous:!0,off:[]};try{let e=JSON.parse(localStorage.getItem(Ga));if(e&&typeof e=="object")for(let a of Object.keys(d))Object.prototype.hasOwnProperty.call(e,a)&&(d[a]=e[a])}catch{}(!Array.isArray(d.names)||!d.names.length)&&(d.names=["",""]);d.names=d.names.slice(0,we).map(e=>typeof e=="string"?e.slice(0,14):"");[20,30,45].includes(d.clock)||(d.clock=30);[2,3,5].includes(d.lives)||(d.lives=3);typeof d.sound!="boolean"&&(d.sound=!Wa);typeof d.continuous!="boolean"&&(d.continuous=!0);Array.isArray(d.off)||(d.off=[]);d.off=[...new Set(d.off)].filter(e=>A.some(a=>a.id===e));d.off.length>=A.length&&(d.off=[]);var $=()=>{try{localStorage.setItem(Ga,JSON.stringify(d))}catch{}},v="setup",r=null,T=null,Ea=[],I=[],L=!1,La=0,R=0,B=!1,C=!1,O=null,ee=0,Na="",q=null,N=null,ae=null,xa=0,ke={},k=new _,j=ze(),b=$e({onResult:St,onState:Va}),Ce='<svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h2v1h1V0h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1H0V1h1z"/></svg>',pt=Ce.replace("<svg",'<svg class="lost"');function ve(e,a=e){let t=Math.max(e,a),n="";for(let o=0;o<t;o++)n+=o<e?Ce:pt;return`<span class="lives-row" role="img" aria-label="${E(e,"life").replace("lifes","lives")}">${n}</span>`}function oe(e){for(let a of["setup","play","over"])s(a).hidden=a!==e;document.querySelector('meta[name="theme-color"]')?.setAttribute("content",e==="setup"?"#5aa9e6":"#14407a"),window.scrollTo(0,0)}function Me(e){s("app").style.setProperty("--seat",e||"#5fd8ff")}function H(e,a=""){let t=s("overlay");t.hidden=!e,t.className=`overlay${a?` is-${a}`:""}`,t.innerHTML=e||""}function Ia(e,a){e.textContent=a,e.style.setProperty("--len",Math.max(5,a.length))}function Te(){s("players").innerHTML=d.names.map((e,a)=>`
+Equatorial Guinea, Guinea-Bissau, Cape Verde, Seychelles, Comoros, Sao Tome and Principe`.split(",").map(e=>e.trim()));function ae(e){return q(e.split(",").map(a=>a.trim()).filter(Boolean).map(a=>{let r=Se.find(o=>o.name===a);if(!r)throw new Error(`Unknown country in a subset: ${a}`);return r}))}var v=[{id:"breakfast",prompt:"Breakfast food",answers:t(na)},{id:"wheels",prompt:"Thing with wheels",answers:t(ca)},{id:"fears",prompt:"Something people are afraid of",answers:t(fa)},{id:"pizza",prompt:"Pizza topping",answers:t(ia)},{id:"pairs",prompt:"Thing that comes in pairs",answers:t(pa)},{id:"pirates",prompt:"Something to do with pirates",answers:t(ka)},{id:"plugIn",prompt:"Thing you plug in",answers:t(ua)},{id:"iceCream",prompt:"Ice cream flavor",answers:t(ta)},{id:"beach",prompt:"Thing you find at a beach",answers:t(ya)},{id:"uniforms",prompt:"Job with a uniform",answers:t(Sa)},{id:"redFood",prompt:"Food that\u2019s red",answers:t(la)},{id:"buttons",prompt:"Thing that has buttons",answers:t(ha)},{id:"collect",prompt:"Thing people collect",answers:t(ma)},{id:"eggWays",prompt:"Way to cook an egg",answers:t(sa)},{id:"camping",prompt:"Thing you take camping",answers:t(ba)},{id:"melts",prompt:"Thing that melts",answers:t(da)},{id:"wallet",prompt:"Thing kept in a wallet",answers:t(ga)},{id:"shells",prompt:"Animal with a shell",answers:t(Ca)},{id:"ballSports",prompt:"Sport played with a ball",answers:t(wa)},{id:"dances",prompt:"Kind of dance",answers:t(Ma)},{id:"boardGames",prompt:"Board game",answers:t(Ba)},{id:"animated",prompt:"Animated movie",answers:t(va)},{id:"superheroes",prompt:"Superhero",answers:t(Ta)},{id:"sitcoms",prompt:"TV sitcom",answers:t(Pa)},{id:"animals",prompt:"Animal",answers:t(aa)},{id:"fruits",prompt:"Fruit",answers:t(_e)},{id:"vegetables",prompt:"Vegetable",answers:t(ea)},{id:"sports",prompt:"Sport",answers:t(oa)},{id:"cars",prompt:"Car brand",answers:t(ra)},{id:"countries",prompt:"Country",answers:q(Se)},{id:"africa",prompt:"Country in Africa",answers:q(Se.filter(e=>uo.has(e.name)))},{id:"capitals",prompt:"Capital city",answers:q(vr.map(e=>Ce(e[1])))},{id:"states",prompt:"US state",answers:t(Ue)},{id:"nba",prompt:"NBA team",answers:t(Xe)},{id:"nfl",prompt:"NFL team",answers:t(Qe)},{id:"presidents",prompt:"US president",answers:t(Ze)},{id:"elements",prompt:"Chemical element",answers:t(qe)},{id:"cocktails",prompt:"Cocktail",answers:t(Aa)},{id:"beers",prompt:"Beer brand",answers:t(La)},{id:"liquors",prompt:"Liquor brand",answers:t(Ra)},{id:"drinkingGames",prompt:"Drinking game",answers:t(Da)},{id:"barThings",prompt:"Thing you find at a bar",answers:t(Ha)},{id:"mixers",prompt:"Thing people mix with alcohol",answers:t(xa)},{id:"fastFood",prompt:"Fast food chain",answers:t(Ga)},{id:"candy",prompt:"Candy",answers:t(Fa)},{id:"indianDish",prompt:"Indian dish",answers:t(Wa)},{id:"cheese",prompt:"Cheese",answers:t(Na)},{id:"soda",prompt:"Soda",answers:t(Ka)},{id:"pasta",prompt:"Type of pasta",answers:t(za)},{id:"thanksgiving",prompt:"Thanksgiving food",answers:t(Ea)},{id:"harryPotter",prompt:"Harry Potter character",answers:t(Ia)},{id:"marvelMovies",prompt:"Marvel movie",answers:t(Ja)},{id:"taylorSwift",prompt:"Taylor Swift song",answers:t(Oa)},{id:"officeChars",prompt:"Character from The Office",answers:t(ja)},{id:"disneyVillains",prompt:"Disney villain",answers:t(Va)},{id:"marioChars",prompt:"Mario character",answers:t(Ya)},{id:"rappers",prompt:"Rapper",answers:t($a)},{id:"horrorMovies",prompt:"Horror movie",answers:t(Ua)},{id:"christmasMovies",prompt:"Christmas movie",answers:t(qa)},{id:"famousChris",prompt:"Famous person named Chris",answers:t(Za)},{id:"colleges",prompt:"US college",answers:t(Xa)},{id:"majors",prompt:"College major",answers:t(Qa)},{id:"dorm",prompt:"Thing in a dorm room",answers:t(_a)},{id:"nycHoods",prompt:"Neighborhood in New York City",answers:t(er)},{id:"banks",prompt:"Bank or investment firm",answers:t(ar)},{id:"techCos",prompt:"Tech company",answers:t(rr)},{id:"billionaires",prompt:"Billionaire",answers:t(or)},{id:"crypto",prompt:"Cryptocurrency",answers:t(nr)},{id:"programming",prompt:"Programming language",answers:t(ir)},{id:"cricketers",prompt:"Cricketer",answers:t(tr)},{id:"soccerClubs",prompt:"Soccer club",answers:t(sr)},{id:"olympicSports",prompt:"Olympic sport",answers:t(lr)},{id:"mlb",prompt:"MLB team",answers:t(cr)},{id:"europe",prompt:"Country in Europe",answers:ae(ur)},{id:"bordersChina",prompt:"Country that borders China",answers:ae(hr)},{id:"landlocked",prompt:"Landlocked country",answers:ae(dr)},{id:"spanish",prompt:"Country where Spanish is an official language",answers:ae(pr)},{id:"stateCapitals",prompt:"US state capital",answers:t(mr)},{id:"greekLetters",prompt:"Greek letter",answers:t(gr)},{id:"greekGods",prompt:"Greek god or goddess",answers:t(yr)},{id:"seaCreatures",prompt:"Sea creature",answers:t(br)},{id:"dogBreeds",prompt:"Dog breed",answers:t(fr)},{id:"instruments",prompt:"Musical instrument",answers:t(kr)},{id:"colors",prompt:"Color",answers:t(Sr)},{id:"casino",prompt:"Casino game",answers:t(Cr)},{id:"luxury",prompt:"Luxury brand",answers:t(wr)},{id:"shoeBrands",prompt:"Shoe brand",answers:t(Mr)}],re={Drinks:["cocktails","beers","liquors","drinkingGames","barThings","mixers"],Food:["breakfast","pizza","iceCream","eggWays","redFood","fruits","vegetables","fastFood","candy","indianDish","cheese","soda","pasta","thanksgiving"],"Screen and music":["animated","marvelMovies","superheroes","disneyVillains","harryPotter","officeChars","sitcoms","horrorMovies","christmasMovies","marioChars","taylorSwift","rappers","famousChris","boardGames","dances"],"Campus and money":["colleges","majors","dorm","banks","techCos","billionaires","crypto","programming","luxury","shoeBrands","cars","casino"],Sports:["sports","ballSports","olympicSports","nba","nfl","mlb","soccerClubs","cricketers"],"Around the world":["countries","capitals","europe","africa","bordersChina","landlocked","spanish","states","stateCapitals","nycHoods","presidents"],"Everyday things":["wheels","fears","pairs","pirates","plugIn","beach","uniforms","buttons","collect","camping","melts","wallet","colors","instruments"],"Nature and myths":["animals","dogBreeds","seaCreatures","shells","elements","greekLetters","greekGods"]};for(let[e,a]of Object.entries(re))for(let r of a){let o=v.find(n=>n.id===r);if(!o)throw new Error(`Unknown prompt in a group: ${r}`);o.group=e}for(let e of v)if(!e.group)throw new Error(`Prompt without a group: ${e.id}`);var l=e=>document.getElementById(e),w=e=>String(e).replace(/[&<>"']/g,a=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[a]),x=()=>performance.now(),ho=e=>e.replace(/\b[a-z]/g,a=>a.toUpperCase()),z=(e,a)=>`${e} ${a}${e===1?"":"s"}`,Z=e=>`${e.toLocaleString("en-US")}m`;function Me(e){if(/^something\b/i.test(e))return`Name ${e[0].toLowerCase()}${e.slice(1)}`;let a=e.split(" ")[0],r=a.length>1&&a===a.toUpperCase()||/^(Indian|Thanksgiving|Harry|Marvel|Taylor|Disney|Mario|Christmas|Greek|Olympic)$/.test(a);return`Name ${/^(NBA|NFL|MLB)\b/.test(e)||!/^US\b/.test(e)&&/^[aeiou]/i.test(e)?"an":"a"} ${r?e:e[0].toLowerCase()+e.slice(1)}`}var po=["....S...S...S...",".....YYYYYYY....",".S.YYYYOYYYYY.S.","...YYOYYYYYYYY..","O.YYYYYYYOYWKY..","OOYYYYYYYYYWKYY.","OOYYOYYYYYYYYYPP","O.YYYYWWWWWWYYPP","...YWWWWWWWWWY..",".S.WWWWWWWWWW.S.",".....WWWWWWW....","....S...S...S..."],Tr={Y:"#f6c945",O:"#d98a1e",W:"#fff1c2",K:"#0a1428",S:"#ffffff",P:"#ff8fa3"},xr=`<svg viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">${po.map((e,a)=>[...e].map((r,o)=>Tr[r]?`<rect x="${o}" y="${a}" width="1" height="1" fill="${Tr[r]}"/>`:"").join("")).join("")}</svg>`;for(let e of document.querySelectorAll(".puffer"))e.innerHTML=xr;var oe=new URLSearchParams(location.search).get("dev")==="fast",Pr=oe?500:3500,Gr=oe?600:3200,mo=1500,go=300,Be=10,Ar=["#ffd84d","#7fd1ff","#ff9ec0","#8ce0a0","#ffa24d","#c3a6ff","#5fe0d0","#ff8573","#d3e65c","#e9e2d5"],Y=e=>Ar[e%Ar.length],Fr="krillion-drinking.v1",Wr=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1,d={names:["",""],clock:30,lives:3,sound:!Wr,continuous:!0,off:[]};try{let e=JSON.parse(localStorage.getItem(Fr));if(e&&typeof e=="object")for(let a of Object.keys(d))Object.prototype.hasOwnProperty.call(e,a)&&(d[a]=e[a])}catch{}(!Array.isArray(d.names)||!d.names.length)&&(d.names=["",""]);d.names=d.names.slice(0,Be).map(e=>typeof e=="string"?e.slice(0,14):"");[20,30,45].includes(d.clock)||(d.clock=30);[2,3,5].includes(d.lives)||(d.lives=3);typeof d.sound!="boolean"&&(d.sound=!Wr);typeof d.continuous!="boolean"&&(d.continuous=!0);Array.isArray(d.off)||(d.off=[]);d.off=[...new Set(d.off)].filter(e=>v.some(a=>a.id===e));d.off.length>=v.length&&(d.off=[]);var W=()=>{try{localStorage.setItem(Fr,JSON.stringify(d))}catch{}},T="setup",i=null,A=null,Nr=[],J=[],H=!1,Lr=0,G=0,L=!1,B=!1,V=null,ne=0,Kr="",X=null,I=null,ie=null,Rr=0,we={},C=new ee,$=Ye(),S=Ve({onResult:Mo,onState:$r}),ve='<svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h2v1h1V0h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1H0V1h1z"/></svg>',yo=ve.replace("<svg",'<svg class="lost"');function Te(e,a=e){let r=Math.max(e,a),o="";for(let n=0;n<r;n++)o+=n<e?ve:yo;return`<span class="lives-row" role="img" aria-label="${z(e,"life").replace("lifes","lives")}">${o}</span>`}function le(e){for(let a of["setup","play","over"])l(a).hidden=a!==e;document.querySelector('meta[name="theme-color"]')?.setAttribute("content",e==="setup"?"#5aa9e6":"#14407a"),window.scrollTo(0,0)}function Pe(e){l("app").style.setProperty("--seat",e||"#5fd8ff")}function F(e,a=""){let r=l("overlay");r.hidden=!e,r.className=`overlay${a?` is-${a}`:""}`,r.innerHTML=e||""}function Er(e,a){e.textContent=a,e.style.setProperty("--len",Math.max(5,a.length))}function Ae(){l("players").innerHTML=d.names.map((e,a)=>`
     <li>
       <span class="swatch" style="background:${Y(a)}" aria-hidden="true">${a+1}</span>
       <label class="sr" for="p${a}">Player ${a+1} name</label>
       <input id="p${a}" data-i="${a}" type="text" value="${w(e)}" placeholder="Player ${a+1}" maxlength="14" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false">
       <button type="button" class="x" data-rm="${a}" aria-label="Remove player ${a+1}"${d.names.length<=1?" disabled":""}>&times;</button>
-    </li>`).join(""),s("addPlayer").hidden=d.names.length>=we}function re(){s("cats").innerHTML=A.map(e=>`
-    <button type="button" class="check" data-cat="${e.id}" aria-pressed="${!d.off.includes(e.id)}"><i aria-hidden="true"></i><span>${w(e.prompt)}</span><small>${e.answers.length}</small></button>`).join(""),s("catCount").textContent=`${A.length-d.off.length} of ${A.length}`}function $a(){for(let e of document.querySelectorAll(".seg")){let a=String(d[e.dataset.opt]);for(let t of e.children)t.setAttribute("aria-pressed",String(t.dataset.val===a))}}function za(){Me(""),Te(),re(),$a(),s("supportNote").textContent=b.supported?"Allow the microphone when your browser asks.":"This browser can\u2019t listen for speech, so answers are typed. For voice, open this page in Safari or Chrome."}s("players").addEventListener("input",e=>{let a=e.target.dataset.i;a!=null&&(d.names[+a]=e.target.value,$())});s("players").addEventListener("click",e=>{let a=e.target.closest("[data-rm]");!a||d.names.length<=1||(d.names.splice(+a.dataset.rm,1),$(),Te())});s("addPlayer").addEventListener("click",()=>{d.names.length>=we||(d.names.push(""),$(),Te(),s(`p${d.names.length-1}`).focus())});s("cats").addEventListener("click",e=>{let a=e.target.closest("[data-cat]");if(!a)return;let t=a.dataset.cat;d.off.includes(t)?d.off=d.off.filter(n=>n!==t):d.off.length<A.length-1&&d.off.push(t),$(),re()});s("catsAll").addEventListener("click",()=>{d.off=[],$(),re()});s("catsNone").addEventListener("click",()=>{d.off=A.slice(1).map(e=>e.id),$(),re()});s("options").addEventListener("click",e=>{let a=e.target.closest(".seg button");if(!a)return;let t=a.parentElement.dataset.opt;d[t]=a.dataset.val==="true"?!0:a.dataset.val==="false"?!1:Number(a.dataset.val),$(),$a()});s("startBtn").addEventListener("click",Ka);function Ka(){if(Ea=d.names.map((e,a)=>e.trim()||`Player ${a+1}`),j.enable(d.sound),Le(),!b.supported){C=!0,ne();return}C=!1,b.setContinuous(d.continuous),b.start(),v="miccheck",te(),clearTimeout(ae),ae=setTimeout(()=>{v==="miccheck"&&te(!0)},7e3)}function te(e=!1){let a=b.info.state;if(a==="blocked"||a==="stopped"){let t=window.claude?"This preview can\u2019t use the microphone. Voice works on the hosted copy of the game.":a==="blocked"?"This page isn\u2019t allowed to use the microphone. Allow it for this site in your browser, then try again.":"Listening stopped unexpectedly.";H(`<div class="card">
+    </li>`).join(""),l("addPlayer").hidden=d.names.length>=Be}function Q(){l("cats").innerHTML=Object.entries(re).map(([e,a])=>{let r=a.filter(o=>!d.off.includes(o)).length;return`<button type="button" class="grp" data-group="${w(e)}" aria-label="${w(e)}: ${r} of ${a.length} on. Tap to turn the group ${r===a.length?"off":"on"}."><span>${w(e)}</span><small>${r}/${a.length}</small></button>`+a.map(o=>{let n=v.find(h=>h.id===o);return`
+    <button type="button" class="check" data-cat="${n.id}" aria-pressed="${!d.off.includes(n.id)}"><i aria-hidden="true"></i><span>${w(n.prompt)}</span><small>${n.answers.length}</small></button>`}).join("")}).join(""),l("catCount").textContent=`${v.length-d.off.length} of ${v.length}`}function zr(){for(let e of document.querySelectorAll(".seg")){let a=String(d[e.dataset.opt]);for(let r of e.children)r.setAttribute("aria-pressed",String(r.dataset.val===a))}}function Ir(){Pe(""),Ae(),Q(),zr(),l("supportNote").textContent=S.supported?"Allow the microphone when your browser asks.":"This browser can\u2019t listen for speech, so answers are typed. For voice, open this page in Safari or Chrome."}l("players").addEventListener("input",e=>{let a=e.target.dataset.i;a!=null&&(d.names[+a]=e.target.value,W())});l("players").addEventListener("click",e=>{let a=e.target.closest("[data-rm]");!a||d.names.length<=1||(d.names.splice(+a.dataset.rm,1),W(),Ae())});l("addPlayer").addEventListener("click",()=>{d.names.length>=Be||(d.names.push(""),W(),Ae(),l(`p${d.names.length-1}`).focus())});l("cats").addEventListener("click",e=>{let a=e.target.closest("[data-group]");if(a){let n=re[a.dataset.group]||[];if(n.every(s=>!d.off.includes(s))){let s=[...new Set([...d.off,...n])];s.length<v.length&&(d.off=s)}else d.off=d.off.filter(s=>!n.includes(s));W(),Q();return}let r=e.target.closest("[data-cat]");if(!r)return;let o=r.dataset.cat;d.off.includes(o)?d.off=d.off.filter(n=>n!==o):d.off.length<v.length-1&&d.off.push(o),W(),Q()});l("catsAll").addEventListener("click",()=>{d.off=[],W(),Q()});l("catsNone").addEventListener("click",()=>{d.off=v.slice(1).map(e=>e.id),W(),Q()});l("options").addEventListener("click",e=>{let a=e.target.closest(".seg button");if(!a)return;let r=a.parentElement.dataset.opt;d[r]=a.dataset.val==="true"?!0:a.dataset.val==="false"?!1:Number(a.dataset.val),W(),zr()});l("startBtn").addEventListener("click",Jr);function Jr(){if(Nr=d.names.map((e,a)=>e.trim()||`Player ${a+1}`),$.enable(d.sound),He(),!S.supported){B=!0,se();return}B=!1,S.setContinuous(d.continuous),S.start(),T="miccheck",te(),clearTimeout(ie),ie=setTimeout(()=>{T==="miccheck"&&te(!0)},7e3)}function te(e=!1){let a=S.info.state;if(a==="blocked"||a==="stopped"){let r=window.claude?"This preview can\u2019t use the microphone. Voice works on the hosted copy of the game.":a==="blocked"?"This page isn\u2019t allowed to use the microphone. Allow it for this site in your browser, then try again.":"Listening stopped unexpectedly.";F(`<div class="card">
       <h2 class="card-title">The mic is off</h2>
-      <p>${t} You can also play by typing answers.</p>
+      <p>${r} You can also play by typing answers.</p>
       <button type="button" class="btn fill big" data-act="retryMic">Try again</button>
       <button type="button" class="btn" data-act="typeMode">Play by typing</button>
       <button type="button" class="btn" data-act="cancelStart">Back</button>
-    </div>`,"plain");return}H(`<div class="card">
+    </div>`,"plain");return}F(`<div class="card">
     <p class="kicker">Mic check</p>
     <h2 class="card-title">Say \u201Cready\u201D</h2>
     <p class="heard" id="micHeard" aria-live="polite"></p>
@@ -3185,25 +6356,25 @@ Equatorial Guinea, Guinea-Bissau, Cape Verde, Seychelles, Comoros, Sao Tome and 
     <button type="button" class="btn${e?" fill":""}" data-act="skipCheck">Start without the check</button>
     ${e?'<button type="button" class="btn" data-act="typeMode">Play by typing</button>':""}
     <button type="button" class="btn" data-act="cancelStart">Back</button>
-  </div>`,"plain")}function mt(e){let a=e.slice();for(let t=a.length-1;t>0;t--){let n=Math.floor(Math.random()*(t+1));[a[t],a[n]]=[a[n],a[t]]}return a}function ne(){clearTimeout(ae);let e=A.filter(t=>!d.off.includes(t.id)),a=mt(e.length?e:A).map(t=>({id:t.id,size:t.answers.length}));r=xe({names:Ea,categories:a,settings:{clockMs:X?5e3:d.clock*1e3,floorMs:X?2500:8e3,startHearts:d.lives,maxHearts:Math.max(6,d.lives+1)}}),I=[],L=!1,B=!1,T=null,O=null,v="play",s("pauseLayer").hidden=!0,oe("play"),Ya(x())}function Oa(){let e=he(r);if(T&&T.id===e)return;let a=A.find(t=>t.id===e);ke[e]=ke[e]||Ie(a.answers,W(Se(a.prompt))),T={...a,index:ke[e]},k.setIndex(T.index)}function Ya(e){Oa(),k.flush(),!C&&r.round>1&&b.info.results===xa&&b.info.state!=="blocked"&&b.start(),xa=b.info.results,Pe(),R=e+Pa,se();let a=r.players[r.turn];F(),H(`<div class="card">
-    <p class="kicker">Round ${r.round}</p>
-    <h2 class="ask">${w(Se(T.prompt))}</h2>
-    <p class="line"><span class="chip" style="background:${Y(r.turn)}">${w(a.name)}</span> dives first</p>
-    <div class="count" id="count">${Math.ceil(Pa/1e3)}</div>
+  </div>`,"plain")}function bo(e){let a=e.slice();for(let r=a.length-1;r>0;r--){let o=Math.floor(Math.random()*(r+1));[a[r],a[o]]=[a[o],a[r]]}return a}function se(){clearTimeout(ie);let e=v.filter(r=>!d.off.includes(r.id)),a=bo(e.length?e:v).map(r=>({id:r.id,size:r.answers.length}));i=Ge({names:Nr,categories:a,settings:{clockMs:oe?5e3:d.clock*1e3,floorMs:oe?2500:8e3,startHearts:d.lives,maxHearts:Math.max(6,d.lives+1)}}),J=[],H=!1,L=!1,A=null,V=null,T="play",l("pauseLayer").hidden=!0,le("play"),jr(x())}function Or(){let e=me(i);if(A&&A.id===e)return;let a=v.find(r=>r.id===e);we[e]=we[e]||je(a.answers,E(Me(a.prompt))),A={...a,index:we[e]},C.setIndex(A.index)}function jr(e){Or(),C.flush(),!B&&i.round>1&&S.info.results===Rr&&S.info.state!=="blocked"&&S.start(),Rr=S.info.results,Re(),G=e+Pr,ue();let a=i.players[i.turn];N(),F(`<div class="card">
+    <p class="kicker">Round ${i.round}</p>
+    <h2 class="ask">${w(Me(A.prompt))}</h2>
+    <p class="line"><span class="chip" style="background:${Y(i.turn)}">${w(a.name)}</span> dives first</p>
+    <div class="count" id="count">${Math.ceil(Pr/1e3)}</div>
     <button type="button" class="btn" data-act="skipIntro">Start now</button>
-  </div>`)}function gt(e){r=He(r,e),k.flush(),H(""),q=null,F(),C&&s("typeInput").focus()}function ja(e,a,t){let n=JSON.parse(JSON.stringify(e));n.clock={left:t==="out"?n.cfg.floorMs:Math.max(G(e,a),1e3),since:null},I.push(n),I.length>12&&I.shift()}function Be(e,a,t,n=null){let o=r,u=o.clock.since==null?a:Math.max(a,o.clock.since),l=De(o,e,u,t);if(!l.ok)return l.reason;ja(o,u,"answer"),r=l.state,O={id:e.id,t,key:n},k.miss=null,j.good(e.tier);let f=l.heart==="bonus"?"<b>+1 life</b>":l.heart==="restored"?"<b>life back</b>":"",i={sip:"take a sip",give:"hand out a sip",all:"everyone else drinks"}[l.drink];return ie(`<span>${w(o.players[l.by].name)}:</span><b>${w(e.label)}</b><span class="rar t${e.tier}">${ce[e.tier]} \xB7 ${U(ue[e.tier])}</span>${i?`<b class="call">${i}</b>`:""}${f}`,e.tier>=4?4500:2800),q=null,F(),r.phase==="cleared"&&(R=t+Fa,H(`<div class="card"><p class="kicker">Round ${r.round}</p><h2 class="card-title">Clean sweep</h2><p class="line">Every answer said. Nobody loses a life. Cheers, everybody drinks.</p></div>`)),!0}function ft(e,a){let t=T.answers[e.id];if(r.used.some(n=>n.id===t.id)){O&&O.id===t.id&&O.key===e.key&&a-O.t<2500||(j.bad(),ie(`Already said: <b>${w(t.name)}</b><b class="call">sip</b>`,2600)),k.consume(e,a);return}Be({id:t.id,label:t.name,tier:t.tier},e.since-ht,a,e.key),k.consume(e,a)}function bt(e){let a=r;if(r=Fe(r,e),r===a)return;ja(a,e,"out"),j.boom(),Pe(),se();let t=r.last.player,n=r.players[t];R=e+Fa,F(),H(`<div class="card">
-    <span class="puffer big">${Da}</span>
+  </div>`)}function fo(e){i=We(i,e),C.flush(),F(""),X=null,N(),B&&l("typeInput").focus()}function Vr(e,a,r){let o=JSON.parse(JSON.stringify(e));o.clock={left:r==="out"?o.cfg.floorMs:Math.max(K(e,a),1e3),since:null},J.push(o),J.length>12&&J.shift()}function Le(e,a,r,o=null){let n=i,h=n.clock.since==null?a:Math.max(a,n.clock.since),s=Ne(n,e,h,r);if(!s.ok)return s.reason;Vr(n,h,"answer"),i=s.state,V={id:e.id,t:r,key:o},C.miss=null,$.good(e.tier);let y=s.heart==="bonus"?"<b>+1 life</b>":s.heart==="restored"?"<b>life back</b>":"",u={sip:"take a sip",give:"hand out a sip",all:"everyone else drinks"}[s.drink];return ce(`<span>${w(n.players[s.by].name)}:</span><b>${w(e.label)}</b><span class="rar t${e.tier}">${he[e.tier]} \xB7 ${Z(de[e.tier])}</span>${u?`<b class="call">${u}</b>`:""}${y}`,e.tier>=4?4500:2800),X=null,N(),i.phase==="cleared"&&(G=r+Gr,F(`<div class="card"><p class="kicker">Round ${i.round}</p><h2 class="card-title">Clean sweep</h2><p class="line">Every answer said. Nobody loses a life. Cheers, everybody drinks.</p></div>`)),!0}function ko(e,a){let r=A.answers[e.id];if(i.used.some(o=>o.id===r.id)){V&&V.id===r.id&&V.key===e.key&&a-V.t<2500||($.bad(),ce(`Already said: <b>${w(r.name)}</b><b class="call">sip</b>`,2600)),C.consume(e,a);return}Le({id:r.id,label:r.name,tier:r.tier},e.since-go,a,e.key),C.consume(e,a)}function So(e){let a=i;if(i=Ke(i,e),i===a)return;Vr(a,e,"out"),$.boom(),Re(),ue();let r=i.last.player,o=i.players[r];G=e+Gr,N(),F(`<div class="card">
+    <span class="puffer big">${xr}</span>
     <h2 class="card-title">Pop!</h2>
-    <p class="line"><span class="chip" style="background:${Y(t)}">${w(n.name)}</span> ${n.out?"is out. Finish your drink.":`drinks ${de} and loses a life`}</p>
-    <div class="lives big">${ve(n.hearts,r.cfg.startHearts)}</div>
-  </div>`,"dark")}function yt(){if(v!=="play"||!r||L)return;let e=x();if(ee&&e>ee&&se(),r.phase==="intro"){let n=s("count");n&&(n.textContent=Math.max(1,Math.ceil((R-e)/1e3))),e>=R&&gt(e);return}if(r.phase==="popped"||r.phase==="cleared"){e>=R&&(r=Ge(r),Ya(e));return}if(r.phase==="over"){e>=R&&Tt();return}let a=k.poll(e);if(a&&ft(a,e),r.phase!=="playing")return;let t=G(r,e);if(t<=0&&!B&&!((k.pending||e-k.lastHeardAt<600)&&-t<dt)){bt(e);return}Ja(t),kt()}function Ja(e){let a=Math.max(e,0),t=Math.min(1,a/r.cfg.clockMs);s("fill").style.width=`${t*100}%`,s("clock").style.setProperty("--puff",(1-t).toFixed(3));let n=Math.ceil(a/1e3),o=r.phase==="playing"&&r.clock.since!=null;s("clock").className=`clock${o&&a<=5e3?" low":""}${o?"":" off"}`,n!==q&&(s("secs").textContent=n,q!==null&&o&&n<=5&&n>0&&j.tick(),q=n)}function kt(){let e=k.miss;e&&Na!==`miss:${e.at}`&&ie(`<span>Not on the list:</span><b>\u201C${w(e.text)}\u201D</b><button type="button" class="btn" data-act="countIt">Count it</button>`,6e3,`miss:${e.at}`);let a=!C&&b.info.state==="listening"&&k.heard?`\u201C${k.heard}\u201D`:"";s("live").textContent!==a&&(s("live").textContent=a)}function ie(e,a,t=""){let n=s("toast");n.innerHTML=e,n.hidden=!1,ee=x()+a,Na=t}function se(){s("toast").hidden=!0,ee=0}function F(){if(!r||!T)return;let e=r.players[r.turn];Me(Y(r.turn)),s("roundLabel").textContent=`Round ${r.round}`,s("prompt").textContent=Se(T.prompt),Ia(s("who"),e.name),s("whoLives").innerHTML=ve(e.hearts,r.cfg.startHearts),s("whoDepth").textContent=`Depth ${U(e.depth)}`,s("roster").innerHTML=r.players.map((a,t)=>`
-    <li class="${t===r.turn?"on":""}${a.out?" out":""}"><i style="background:${Y(t)}" aria-hidden="true"></i><span>${w(a.name)}</span><span class="n"${a.out?"":` aria-label="${E(a.hearts,"life").replace("lifes","lives")}, ${U(a.depth)} deep"`}>${a.out?"out":`${a.hearts}${Ce} ${U(a.depth)}`}</span></li>`).join(""),s("used").innerHTML=r.used.length?`<span class="dim">Said:</span> ${r.used.map(a=>a.tier>=4?`<b>${w(a.label)}</b>`:w(a.label)).join(", ")}`:'<span class="dim">Nothing said yet this round.</span>',s("undoBtn").disabled=!I.length,s("typeBtn").hidden=C,s("typeForm").hidden=!(B||C),s("typeCancel").hidden=C,Ja(G(r,x())),Va()}function Va(){let e=C?"typing":b.info.state,a={listening:"Listening",starting:"Starting mic",blocked:"Mic blocked, tap",stopped:"Mic stopped, tap",idle:"Mic off, tap",typing:"Typing mode"}[e]||e;s("micBtn").dataset.state=e,s("micLabel").textContent=a,v==="miccheck"&&(e==="blocked"||e==="stopped")&&te(),v==="play"&&r&&r.phase!=="over"&&!L&&(e==="blocked"||e==="stopped")&&J(!0,"The microphone stopped, so the game is paused. Resume turns it back on.",!0)}function St(e){if(v==="miccheck"){let a=(e.alternatives[0]||"").trim(),t=s("micHeard");t&&(t.textContent=a?`\u201C${a}\u201D`:""),/\b(ready|start|begin|go)\b/i.test(e.alternatives.join(" "))&&(k.ignore(e),ne());return}v!=="play"||!r||(r.phase==="playing"&&!L&&!B?k.onResult(e,x()):k.ignore(e))}function J(e,a="",t=!1){if(v!=="play"||e===L)return;let n=x();L=e,e?(La=n,r.phase==="playing"&&(r=pe(r,n)),s("pauseNote").textContent=a||"Nothing counts while the game is paused.",s("pauseTypeBtn").hidden=!t,Mt()):(R+=n-La,r.phase==="playing"&&!B&&(r=me(r,n)),k.flush(),Le(),!C&&b.info.state!=="listening"&&b.info.state!=="starting"&&b.start()),s("pauseLayer").hidden=!L,F()}function wt(){if(!I.length||v!=="play")return;r=I.pop(),T=null,Oa(),B=!1,H(""),se();let e=r.used[r.used.length-1];L=!1,J(!0,`Went back one step. It is ${r.players[r.turn].name}\u2019s turn${e?`, after \u201C${e.label}\u201D`:""}.`)}function Ct(){C||B||r.phase!=="playing"||(B=!0,r=pe(r,x()),s("typeNote").hidden=!0,F(),s("typeInput").value="",s("typeInput").focus())}function Pe(){B&&(B=!1,r.phase==="playing"&&!L&&(r=me(r,x())),k.flush()),s("typeInput").value="",s("typeNote").hidden=!0,s("typeForm").hidden=!C}function Ra(e){s("typeNote").innerHTML=e,s("typeNote").hidden=!1}function Ua(e){e===!0&&(B&&(B=!1,k.flush()),s("typeInput").value="",s("typeNote").hidden=!0,F(),C&&s("typeInput").focus())}function vt(){if(!r||r.phase!=="playing")return;let e=s("typeInput").value.trim();if(!e)return;let a=x(),t=Z(T.index,W(e));if(!t){Ra(`<span>\u201C${w(e)}\u201D isn\u2019t on the list.</span><button type="button" class="btn" data-act="countTyped">Count it anyway</button>`);return}let n=T.answers[t.id],o=Be({id:n.id,label:n.name,tier:n.tier},a,a);o==="duplicate"&&(j.bad(),Ra(`<span>${w(n.name)} has already been said. Sip.</span>`)),Ua(o)}function Ha(e){let a=ct(e.trim());if(!a||r.phase!=="playing")return;let t=x(),n=Be({id:null,label:a,tier:2},t,t);n==="duplicate"&&ie(`Already said: <b>${w(a)}</b>`,2200),k.miss=null,Ua(n)}s("pauseBtn").addEventListener("click",()=>J(!0));s("resumeBtn").addEventListener("click",()=>J(!1));s("endBtn").addEventListener("click",()=>{b.stop(),Ae()});s("pauseTypeBtn").addEventListener("click",()=>{C=!0,b.stop(),J(!1),s("typeInput").focus()});s("undoBtn").addEventListener("click",wt);s("typeBtn").addEventListener("click",Ct);s("typeCancel").addEventListener("click",()=>{Pe(),F()});s("typeForm").addEventListener("submit",e=>{e.preventDefault(),vt()});s("micBtn").addEventListener("click",()=>{C||b.info.state!=="listening"&&b.start()});document.addEventListener("click",e=>{let a=e.target.closest("[data-act]")?.dataset.act;a&&(a==="skipIntro"&&r?.phase==="intro"?R=0:a==="skipCheck"?ne():a==="typeMode"?(b.stop(),C=!0,ne()):a==="retryMic"?(b.start(),te()):a==="cancelStart"?(b.stop(),Ae()):a==="countIt"&&k.miss?Ha(k.miss.text):a==="countTyped"&&Ha(s("typeInput").value))});function Mt(){let e=b.info;s("diag").textContent=[`speech supported: ${e.supported}`,`state: ${e.state}`,`mode: ${b.continuous?"always on":"phrase by phrase"}${e.fellBack?" (switched automatically)":""}`,`sessions started: ${e.sessions}`,`results received: ${e.results}`,`last error: ${e.lastError||"none"}`,`last heard: ${e.lastText||"nothing yet"}`,`sound: ${d.sound?"on":"off"}`,"build: 2026-11-28 22:53 UTC"].join(`
-`)}function Tt(){v="over",b.stop(),H(""),qa();let e=r.players.length===1,a=r.winner!=null?r.players[r.winner]:null;Me(Y(a?r.winner:0)),s("overLead").textContent=a?"Last one afloat":"Game over",Ia(s("overName"),a?a.name:E(r.players[0].answers,"answer")),s("overLine").textContent=a?`Won after ${E(r.round,"round")}. Everyone else drinks.`:`${r.players[0].name} lasted ${E(r.round,"round")}.`;let t=r.players.map((n,o)=>({p:n,i:o})).sort((n,o)=>(o.i===r.winner)-(n.i===r.winner)||o.p.depth-n.p.depth);s("standings").innerHTML=t.map(({p:n})=>`
+    <p class="line"><span class="chip" style="background:${Y(r)}">${w(o.name)}</span> ${o.out?"is out. Finish your drink.":`drinks ${pe} and loses a life`}</p>
+    <div class="lives big">${Te(o.hearts,i.cfg.startHearts)}</div>
+  </div>`,"dark")}function Co(){if(T!=="play"||!i||H)return;let e=x();if(ne&&e>ne&&ue(),i.phase==="intro"){let o=l("count");o&&(o.textContent=Math.max(1,Math.ceil((G-e)/1e3))),e>=G&&fo(e);return}if(i.phase==="popped"||i.phase==="cleared"){e>=G&&(i=Ee(i),jr(e));return}if(i.phase==="over"){e>=G&&Ao();return}let a=C.poll(e);if(a&&ko(a,e),i.phase!=="playing")return;let r=K(i,e);if(r<=0&&!L&&!((C.pending||e-C.lastHeardAt<600)&&-r<mo)){So(e);return}Yr(r),wo()}function Yr(e){let a=Math.max(e,0),r=Math.min(1,a/i.cfg.clockMs);l("fill").style.width=`${r*100}%`,l("clock").style.setProperty("--puff",(1-r).toFixed(3));let o=Math.ceil(a/1e3),n=i.phase==="playing"&&i.clock.since!=null;l("clock").className=`clock${n&&a<=5e3?" low":""}${n?"":" off"}`,o!==X&&(l("secs").textContent=o,X!==null&&n&&o<=5&&o>0&&$.tick(),X=o)}function wo(){let e=C.miss;e&&Kr!==`miss:${e.at}`&&ce(`<span>Not on the list:</span><b>\u201C${w(e.text)}\u201D</b><button type="button" class="btn" data-act="countIt">Count it</button>`,6e3,`miss:${e.at}`);let a=!B&&S.info.state==="listening"&&C.heard?`\u201C${C.heard}\u201D`:"";l("live").textContent!==a&&(l("live").textContent=a)}function ce(e,a,r=""){let o=l("toast");o.innerHTML=e,o.hidden=!1,ne=x()+a,Kr=r}function ue(){l("toast").hidden=!0,ne=0}function N(){if(!i||!A)return;let e=i.players[i.turn];Pe(Y(i.turn)),l("roundLabel").textContent=`Round ${i.round}`,l("prompt").textContent=Me(A.prompt),Er(l("who"),e.name),l("whoLives").innerHTML=Te(e.hearts,i.cfg.startHearts),l("whoDepth").textContent=`Depth ${Z(e.depth)}`,l("roster").innerHTML=i.players.map((a,r)=>`
+    <li class="${r===i.turn?"on":""}${a.out?" out":""}"><i style="background:${Y(r)}" aria-hidden="true"></i><span>${w(a.name)}</span><span class="n"${a.out?"":` aria-label="${z(a.hearts,"life").replace("lifes","lives")}, ${Z(a.depth)} deep"`}>${a.out?"out":`${a.hearts}${ve} ${Z(a.depth)}`}</span></li>`).join(""),l("used").innerHTML=i.used.length?`<span class="dim">Said:</span> ${i.used.map(a=>a.tier>=4?`<b>${w(a.label)}</b>`:w(a.label)).join(", ")}`:'<span class="dim">Nothing said yet this round.</span>',l("undoBtn").disabled=!J.length,l("typeBtn").hidden=B,l("typeForm").hidden=!(L||B),l("typeCancel").hidden=B,Yr(K(i,x())),$r()}function $r(){let e=B?"typing":S.info.state,a={listening:"Listening",starting:"Starting mic",blocked:"Mic blocked, tap",stopped:"Mic stopped, tap",idle:"Mic off, tap",typing:"Typing mode"}[e]||e;l("micBtn").dataset.state=e,l("micLabel").textContent=a,T==="miccheck"&&(e==="blocked"||e==="stopped")&&te(),T==="play"&&i&&i.phase!=="over"&&!H&&(e==="blocked"||e==="stopped")&&U(!0,"The microphone stopped, so the game is paused. Resume turns it back on.",!0)}function Mo(e){if(T==="miccheck"){let a=(e.alternatives[0]||"").trim(),r=l("micHeard");r&&(r.textContent=a?`\u201C${a}\u201D`:""),/\b(ready|start|begin|go)\b/i.test(e.alternatives.join(" "))&&(C.ignore(e),se());return}T!=="play"||!i||(i.phase==="playing"&&!H&&!L?C.onResult(e,x()):C.ignore(e))}function U(e,a="",r=!1){if(T!=="play"||e===H)return;let o=x();H=e,e?(Lr=o,i.phase==="playing"&&(i=ge(i,o)),l("pauseNote").textContent=a||"Nothing counts while the game is paused.",l("pauseTypeBtn").hidden=!r,Po()):(G+=o-Lr,i.phase==="playing"&&!L&&(i=ye(i,o)),C.flush(),He(),!B&&S.info.state!=="listening"&&S.info.state!=="starting"&&S.start()),l("pauseLayer").hidden=!H,N()}function Bo(){if(!J.length||T!=="play")return;i=J.pop(),A=null,Or(),L=!1,F(""),ue();let e=i.used[i.used.length-1];H=!1,U(!0,`Went back one step. It is ${i.players[i.turn].name}\u2019s turn${e?`, after \u201C${e.label}\u201D`:""}.`)}function vo(){B||L||i.phase!=="playing"||(L=!0,i=ge(i,x()),l("typeNote").hidden=!0,N(),l("typeInput").value="",l("typeInput").focus())}function Re(){L&&(L=!1,i.phase==="playing"&&!H&&(i=ye(i,x())),C.flush()),l("typeInput").value="",l("typeNote").hidden=!0,l("typeForm").hidden=!B}function Dr(e){l("typeNote").innerHTML=e,l("typeNote").hidden=!1}function Ur(e){e===!0&&(L&&(L=!1,C.flush()),l("typeInput").value="",l("typeNote").hidden=!0,N(),B&&l("typeInput").focus())}function To(){if(!i||i.phase!=="playing")return;let e=l("typeInput").value.trim();if(!e)return;let a=x(),r=_(A.index,E(e));if(!r){Dr(`<span>\u201C${w(e)}\u201D isn\u2019t on the list.</span><button type="button" class="btn" data-act="countTyped">Count it anyway</button>`);return}let o=A.answers[r.id],n=Le({id:o.id,label:o.name,tier:o.tier},a,a);n==="duplicate"&&($.bad(),Dr(`<span>${w(o.name)} has already been said. Sip.</span>`)),Ur(n)}function Hr(e){let a=ho(e.trim());if(!a||i.phase!=="playing")return;let r=x(),o=Le({id:null,label:a,tier:2},r,r);o==="duplicate"&&ce(`Already said: <b>${w(a)}</b>`,2200),C.miss=null,Ur(o)}l("pauseBtn").addEventListener("click",()=>U(!0));l("resumeBtn").addEventListener("click",()=>U(!1));l("endBtn").addEventListener("click",()=>{S.stop(),De()});l("pauseTypeBtn").addEventListener("click",()=>{B=!0,S.stop(),U(!1),l("typeInput").focus()});l("undoBtn").addEventListener("click",Bo);l("typeBtn").addEventListener("click",vo);l("typeCancel").addEventListener("click",()=>{Re(),N()});l("typeForm").addEventListener("submit",e=>{e.preventDefault(),To()});l("micBtn").addEventListener("click",()=>{B||S.info.state!=="listening"&&S.start()});document.addEventListener("click",e=>{let a=e.target.closest("[data-act]")?.dataset.act;a&&(a==="skipIntro"&&i?.phase==="intro"?G=0:a==="skipCheck"?se():a==="typeMode"?(S.stop(),B=!0,se()):a==="retryMic"?(S.start(),te()):a==="cancelStart"?(S.stop(),De()):a==="countIt"&&C.miss?Hr(C.miss.text):a==="countTyped"&&Hr(l("typeInput").value))});function Po(){let e=S.info;l("diag").textContent=[`speech supported: ${e.supported}`,`state: ${e.state}`,`mode: ${S.continuous?"always on":"phrase by phrase"}${e.fellBack?" (switched automatically)":""}`,`sessions started: ${e.sessions}`,`results received: ${e.results}`,`last error: ${e.lastError||"none"}`,`last heard: ${e.lastText||"nothing yet"}`,`sound: ${d.sound?"on":"off"}`,"build: 2026-11-29 20:54 UTC"].join(`
+`)}function Ao(){T="over",S.stop(),F(""),qr();let e=i.players.length===1,a=i.winner!=null?i.players[i.winner]:null;Pe(Y(a?i.winner:0)),l("overLead").textContent=a?"Last one afloat":"Game over",Er(l("overName"),a?a.name:z(i.players[0].answers,"answer")),l("overLine").textContent=a?`Won after ${z(i.round,"round")}. Everyone else drinks.`:`${i.players[0].name} lasted ${z(i.round,"round")}.`;let r=i.players.map((o,n)=>({p:o,i:n})).sort((o,n)=>(n.i===i.winner)-(o.i===i.winner)||n.p.depth-o.p.depth);l("standings").innerHTML=r.map(({p:o})=>`
     <li>
-      <b>${w(n.name)}</b>
-      <span>${n.out||e?"out":`<span class="lives">${ve(n.hearts)}</span>`}</span>
-      <span class="meta">${U(n.depth)} deep, ${E(n.answers,"answer")}, ${E(n.sips,"sip")}${n.best?`, rarest: <b>${w(n.best.label)}</b> (${ce[n.best.tier].toLowerCase()})`:""}</span>
-    </li>`).join(""),oe("over")}function Ae(){clearTimeout(ae),v="setup",r=null,L=!1,H(""),s("pauseLayer").hidden=!0,qa(),za(),oe("setup")}s("againBtn").addEventListener("click",Ka);s("changeBtn").addEventListener("click",Ae);async function Le(){try{!N&&navigator.wakeLock&&(N=await navigator.wakeLock.request("screen"),N.addEventListener("release",()=>{N=null}))}catch{N=null}}function qa(){try{N?.release()}catch{}N=null}document.addEventListener("visibilitychange",()=>{document.hidden?v==="play"&&r&&r.phase!=="over"&&J(!0,"Paused because the screen was hidden."):v==="play"&&Le()});za();oe("setup");setInterval(yt,50);})();
+      <b>${w(o.name)}</b>
+      <span>${o.out||e?"out":`<span class="lives">${Te(o.hearts)}</span>`}</span>
+      <span class="meta">${Z(o.depth)} deep, ${z(o.answers,"answer")}, ${z(o.sips,"sip")}${o.best?`, rarest: <b>${w(o.best.label)}</b> (${he[o.best.tier].toLowerCase()})`:""}</span>
+    </li>`).join(""),le("over")}function De(){clearTimeout(ie),T="setup",i=null,H=!1,F(""),l("pauseLayer").hidden=!0,qr(),Ir(),le("setup")}l("againBtn").addEventListener("click",Jr);l("changeBtn").addEventListener("click",De);async function He(){try{!I&&navigator.wakeLock&&(I=await navigator.wakeLock.request("screen"),I.addEventListener("release",()=>{I=null}))}catch{I=null}}function qr(){try{I?.release()}catch{}I=null}document.addEventListener("visibilitychange",()=>{document.hidden?T==="play"&&i&&i.phase!=="over"&&U(!0,"Paused because the screen was hidden."):T==="play"&&He()});Ir();le("setup");setInterval(Co,50);})();
 </script>
 </body>
 </html>

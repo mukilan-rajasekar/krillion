@@ -91,7 +91,7 @@ Neither can test a real voice on a real phone.
 
 ## Adding a question
 
-Add a list to `src/data/prompts.js`: one answer per line, `Name | alias, alias`,
+Add a list to `src/data/prompts.js` or `src/data/more.js`: one answer per line, `Name | alias, alias`,
 ordered from the answers most people say first down to the ones almost nobody
 says. Rarity is sliced from that order. Register it in `src/data/index.js`,
 then run `npm test`, which checks that no two answers share a spoken form.

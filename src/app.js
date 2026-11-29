@@ -3,7 +3,7 @@ import { buildIndex, findMatch, words } from './matcher.js';
 import { AnswerListener } from './listener.js';
 import { createSpeech } from './speech.js';
 import { createSound } from './sound.js';
-import { CATEGORIES } from './data/index.js';
+import { CATEGORIES, GROUPS } from './data/index.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -16,8 +16,9 @@ const metres = (n) => `${n.toLocaleString('en-US')}m`;
 function ask(prompt) {
   if (/^something\b/i.test(prompt)) return `Name ${prompt[0].toLowerCase()}${prompt.slice(1)}`;
   const first = prompt.split(' ')[0];
-  const acronym = first.length > 1 && first === first.toUpperCase();
-  const an = /^(NBA|NFL)\b/.test(prompt) || (!/^US\b/.test(prompt) && /^[aeiou]/i.test(prompt));
+  // all-caps words and names keep their capital: "a US state", "a Disney villain"
+  const acronym = (first.length > 1 && first === first.toUpperCase()) || /^(Indian|Thanksgiving|Harry|Marvel|Taylor|Disney|Mario|Christmas|Greek|Olympic)$/.test(first);
+  const an = /^(NBA|NFL|MLB)\b/.test(prompt) || (!/^US\b/.test(prompt) && /^[aeiou]/i.test(prompt));
   return `Name ${an ? 'an' : 'a'} ${acronym ? prompt : prompt[0].toLowerCase() + prompt.slice(1)}`;
 }
 
@@ -138,8 +139,14 @@ function renderPlayers() {
   $('addPlayer').hidden = prefs.names.length >= MAX_PLAYERS;
 }
 function renderCats() {
-  $('cats').innerHTML = CATEGORIES.map((c) => `
-    <button type="button" class="check" data-cat="${c.id}" aria-pressed="${!prefs.off.includes(c.id)}"><i aria-hidden="true"></i><span>${esc(c.prompt)}</span><small>${c.answers.length}</small></button>`).join('');
+  $('cats').innerHTML = Object.entries(GROUPS).map(([group, ids]) => {
+    const on = ids.filter((id) => !prefs.off.includes(id)).length;
+    return `<button type="button" class="grp" data-group="${esc(group)}" aria-label="${esc(group)}: ${on} of ${ids.length} on. Tap to turn the group ${on === ids.length ? 'off' : 'on'}."><span>${esc(group)}</span><small>${on}/${ids.length}</small></button>` + ids.map((id) => {
+      const c = CATEGORIES.find((x) => x.id === id);
+      return `
+    <button type="button" class="check" data-cat="${c.id}" aria-pressed="${!prefs.off.includes(c.id)}"><i aria-hidden="true"></i><span>${esc(c.prompt)}</span><small>${c.answers.length}</small></button>`;
+    }).join('');
+  }).join('');
   $('catCount').textContent = `${CATEGORIES.length - prefs.off.length} of ${CATEGORIES.length}`;
 }
 function renderOptions() {
@@ -177,6 +184,16 @@ $('addPlayer').addEventListener('click', () => {
   $(`p${prefs.names.length - 1}`).focus();
 });
 $('cats').addEventListener('click', (e) => {
+  const grp = e.target.closest('[data-group]');
+  if (grp) {
+    const ids = GROUPS[grp.dataset.group] || [];
+    const allOn = ids.every((id) => !prefs.off.includes(id));
+    if (allOn) { const next = [...new Set([...prefs.off, ...ids])]; if (next.length < CATEGORIES.length) prefs.off = next; } // keep at least one
+    else prefs.off = prefs.off.filter((id) => !ids.includes(id));
+    save();
+    renderCats();
+    return;
+  }
   const item = e.target.closest('[data-cat]');
   if (!item) return;
   const id = item.dataset.cat;

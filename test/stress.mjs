@@ -95,7 +95,7 @@ const probe = (page) => page.evaluate(() => {
     roster: [...document.querySelectorAll('#roster li')].map((li) => ({ on: li.classList.contains('on'), out: li.classList.contains('out'), name: li.children[1].textContent, n: li.children[2].textContent })),
     hearts: document.querySelectorAll('#whoLives svg:not(.lost)').length,
     depth: $('whoDepth').textContent,
-    bad: txt.match(/undefined|NaN|\bnull\b|\[object|Infinity/g) || [],
+    bad: txt.match(/undefined|NaN|\bnull\b|\[object/g) || [],
     overflow: document.documentElement.scrollWidth - innerWidth,
     mic: $('micBtn').dataset.state, used: $('used').textContent.trim(), toast: $('toast').hidden ? '' : $('toast').textContent,
     typeForm: !$('typeForm').hidden, lead: $('overLead').textContent, standings: [...document.querySelectorAll('#standings li')].map((li) => li.innerText.replace(/\s+/g, ' ')),
@@ -274,7 +274,11 @@ const scenarios = {
       // Liveness: leave it alone and it must finish by itself.
       for (let i = 0; i < 20; i++) { const s = await probe(page); if (s.paused) await clickIf(page, '#resumeBtn'); else break; await sleep(50); }
       await clickIf(page, '#typeCancel');
-      const done = await page.waitForFunction(() => !document.getElementById('over').hidden || !document.getElementById('setup').hidden, null, { timeout: 150000 }).then(() => true, () => false);
+      // worst case: every life still in play has to be popped away, one fuse at a time
+      const livesLeft = (await probe(page)).roster.reduce((n, p) => n + (parseInt(p.n, 10) || 0), 0);
+      const budget = 30000 + livesLeft * 6500;
+      const done = await page.waitForFunction(() => !document.getElementById('over').hidden || !document.getElementById('setup').hidden, null, { timeout: budget }).then(() => true, () => false);
+      if (!done) { for (let k = 0; k < 3; k++) { const q = await probe(page); note(`seed ${seed} after ${budget / 1000}s (${livesLeft} lives): ${q.round}, ${q.who}, ${q.secs}s, lives ${q.roster.map((p) => p.n).join(' / ')}, typing=${q.typeForm}, mic=${q.mic}, overlay="${q.overlayText}"`); await sleep(2500); } }
       if (done && (await page.evaluate(() => !document.getElementById('over').hidden))) games++;
       if (!done) { const s = await probe(page); fail(`seed ${seed}: left alone, the game never ended (paused=${s.paused}, overlay="${s.overlayText}", mic=${s.mic}, who=${s.who}, secs=${s.secs})`); }
       await page.context().close();

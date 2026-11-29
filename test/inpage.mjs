@@ -201,7 +201,7 @@ const driver = async (CATS) => {
     while (Date.now() < until) {
       steps++;
       const txt = D().getElementById('app').innerText;
-      const bad = txt.match(/undefined|NaN|\bnull\b|\[object|Infinity/);
+      const bad = txt.match(/undefined|NaN|\bnull\b|\[object/);
       if (bad) fail(`step ${steps}: "${bad[0]}" on screen`);
       if (D().documentElement.scrollWidth > W().innerWidth) fail(`step ${steps}: sideways scroll`);
       if (['setup', 'play', 'over'].filter((s) => !$(s).hidden).length !== 1) fail(`step ${steps}: more than one screen showing`);

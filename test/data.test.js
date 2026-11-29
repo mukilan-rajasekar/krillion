@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { words, buildIndex, findMatch } from '../src/matcher.js';
+import { words, stem, buildIndex, findMatch, SOLO } from '../src/matcher.js';
 import { AnswerListener } from '../src/listener.js';
 import { CATEGORIES } from '../src/data/index.js';
 
@@ -16,7 +16,9 @@ test('every answer and alias is recognised as itself, alone and inside chatter',
   for (const c of CATEGORIES) {
     for (const a of c.answers) {
       for (const form of [a.name, ...a.aliases]) {
-        for (const said of [form, `um ${form}`, `uh I think ${form} maybe`]) {
+        // one-word answers like "It" and "Saw" only count when said on their own
+        const solo = words(form).filter((w) => w !== 'the').length === 1 && SOLO.has(stem(words(form).pop()));
+        for (const said of solo ? [form, `um ${form}`] : [form, `um ${form}`, `uh I think ${form} maybe`]) {
           const m = findMatch(idx[c.id], words(said));
           if (!m || m.id !== a.id) bad.push(`${c.id}: "${said}" -> ${m ? c.answers[m.id].name : 'nothing'} (wanted ${a.name})`);
         }
@@ -52,7 +54,7 @@ test('reading the prompt out loud never counts as an answer', () => {
 test('every prompt reads as a sentence', () => {
   const lines = CATEGORIES.map((c) => ask(c.prompt));
   for (const l of lines) assert.match(l, /^Name (a|an|something) \S/, l);
-  const wrongArticle = lines.filter((l) => /^Name a [aeiou]/i.test(l) && !/^Name a US /.test(l)).concat(lines.filter((l) => /^Name an [^aeiouN]/i.test(l)));
+  const wrongArticle = lines.filter((l) => /^Name a [aeiou]/i.test(l) && !/^Name a US /.test(l)).concat(lines.filter((l) => /^Name an [^aeiouNM]/i.test(l)));
   assert.deepEqual(wrongArticle, []);
 });
 
@@ -62,6 +64,8 @@ const CHATTER = ['um', 'uh', 'er', 'hmm', 'wait', 'wait wait wait', 'hold on', '
   'sip', 'take a sip', 'cheers', 'shot', 'shots', 'chug', 'your turn', 'my turn', 'its your turn', 'thats been said', 'already said',
   'time', 'stop', 'pause', 'undo', 'type it', 'count it', 'one', 'two', 'three', 'lol', 'bro', 'dude', 'damn', 'thats a good one',
   'plankton', 'schooler', 'rare', 'deep cut', 'one in a krillion', 'krillion', 'puffer', 'pop', 'life', 'lives', 'everyone drinks',
+  'hand out a sip', 'everyone else drinks', 'drinks two and loses a life', 'life back', 'plus one life', 'clean sweep', 'begin descent', 'dive again',
+  'i saw it', 'what is it', 'tell us', 'nope not that', 'the thing is', 'happy holidays', 'hold on a second', 'thats mine', 'so mean', 'oh man',
   'muki', 'tashvi', 'daniel', 'mihir', 'sai', 'derek', 'jason', 'anna', 'hey siri', 'the phone', 'is it listening', 'that counts', 'thats not fair'];
 
 test('table chatter is never stretched into a near-miss answer', () => {
@@ -88,6 +92,35 @@ test('everyday phrases are not answers, but the word on its own still is', () =>
   assert.equal(hear('boardGames', 'life'), 'Life');
   assert.equal(hear('boardGames', 'the game of life'), 'Life');
   assert.equal(hear('fears', 'shots'), 'Needles');
+  // films with everyday titles
+  for (const said of ['i saw it', 'what is it', 'tell us', 'nope not that one', 'the thing is', 'give us a smile']) assert.equal(hear('horrorMovies', said), null, said);
+  assert.equal(hear('horrorMovies', 'it'), 'It');
+  assert.equal(hear('horrorMovies', 'um saw'), 'Saw');
+  assert.equal(hear('horrorMovies', 'the thing'), 'The Thing');
+  assert.equal(hear('horrorMovies', 'i saw scream'), 'Scream');
+});
+
+test('the new lists have the right counts and wording', () => {
+  const n = (id) => CATEGORIES.find((c) => c.id === id).answers.length;
+  assert.equal(CATEGORIES.length, 87);
+  assert.equal(new Set(CATEGORIES.map((c) => c.id)).size, CATEGORIES.length, 'two prompts share an id');
+  assert.equal(new Set(CATEGORIES.map((c) => c.prompt)).size, CATEGORIES.length, 'two prompts share their wording');
+  assert.deepEqual([n('mlb'), n('stateCapitals'), n('bordersChina'), n('spanish'), n('greekLetters'), n('landlocked')], [30, 50, 14, 20, 24, 45]);
+  for (const [prompt, want] of [['Disney villain', 'Name a Disney villain'], ['Indian dish', 'Name an Indian dish'], ['MLB team', 'Name an MLB team'], ['US college', 'Name a US college'],
+    ['Olympic sport', 'Name an Olympic sport'], ['Character from The Office', 'Name a character from The Office'], ['Thing you find at a bar', 'Name a thing you find at a bar']]) assert.equal(ask(prompt), want);
+  const hear = (id, said) => { const m = findMatch(idx[id], words(said)); return m ? CATEGORIES.find((c) => c.id === id).answers[m.id].name : null; };
+  assert.equal(hear('programming', 'C++'), 'C++');
+  assert.equal(hear('programming', 'c plus plus'), 'C++');
+  assert.equal(hear('programming', 'c sharp'), 'C#');
+  assert.equal(hear('programming', 'c'), 'C');
+  assert.equal(hear('marioChars', 'name a mario character'), null);
+  assert.equal(hear('marioChars', 'mario'), 'Mario');
+  assert.equal(hear('harryPotter', 'name a harry potter character um hermione'), 'Hermione Granger');
+  assert.equal(hear('indianDish', 'chicken tikka masala'), 'Chicken tikka masala');
+  assert.equal(hear('marvelMovies', 'avengers endgame'), 'Avengers: Endgame');
+  assert.equal(hear('rappers', 'fifty cent'), '50 Cent');
+  assert.equal(hear('banks', 'goldman'), 'Goldman Sachs');
+  assert.equal(hear('colleges', 'penn state'), 'Penn State');
 });
 
 test('the listener credits each answer once however the recogniser delivers it', () => {
