@@ -74,6 +74,7 @@ let toastKey = '';
 let lastSecond = null;
 let wake = null;
 let micHint = null;
+let lastTurnKey = '';
 let heardMark = 0; // speech results seen when the last round began
 const indexCache = {};
 const listener = new AnswerListener();
@@ -366,9 +367,11 @@ function commit(ans, at, t, key = null) {
   lastAccept = { id: ans.id, t, key };
   listener.miss = null;
   sound.good(ans.tier);
-  const extra = res.heart === 'bonus' ? '<b>+1 life</b>' : res.heart === 'restored' ? '<b>life back</b>' : '';
+  const extra = res.heart === 'bonus' ? '<b class="bonus">+1 life</b>' : res.heart === 'restored' ? '<b class="bonus">life back</b>' : '';
   const call = prefs.drinking ? { sip: 'take a sip', give: 'hand out a sip', all: 'everyone else drinks' }[res.drink] : '';
-  toast(`<span>${esc(before.players[res.by].name)}:</span><b>${esc(ans.label)}</b><span class="rar t${ans.tier}">${TIER_NAMES[ans.tier]} · ${metres(TIER_DEPTH[ans.tier])}</span>${call ? `<b class="call">${call}</b>` : ''}${extra}`, ans.tier >= 4 ? 4500 : 2800);
+  // The answer itself is the biggest thing on the card, so the whole table can see what counted.
+  toast(`<span class="by">${esc(before.players[res.by].name)} said</span><b class="ans">${esc(ans.label)}</b><span class="rar">${TIER_NAMES[ans.tier]} · ${metres(TIER_DEPTH[ans.tier])}</span>${call ? `<b class="call">${call}</b>` : ''}${extra}`, ans.tier >= 4 ? 4500 : 3000, '', `answer tier${ans.tier}`);
+  if (ans.tier >= 4) { const s = document.querySelector('.seat'); s.classList.remove('hit'); void s.offsetWidth; s.classList.add('hit'); }
   lastSecond = null;
   renderPlay();
   if (game.phase === 'cleared') {
@@ -468,9 +471,12 @@ function drawHeard() {
   if ($('live').textContent !== text) $('live').textContent = text;
 }
 
-function toast(html, ms, key = '') {
+function toast(html, ms, key = '', kind = '') {
   const el = $('toast');
   el.innerHTML = html;
+  el.className = 'toast';
+  void el.offsetWidth; // restart the entrance animation
+  el.className = `toast ${kind} in`;
   el.hidden = false;
   toastUntil = now() + ms;
   toastKey = key;
@@ -485,7 +491,11 @@ function renderPlay() {
   const p = game.players[game.turn];
   seat(colorOf(game.turn));
   $('roundLabel').textContent = `Round ${game.round}`;
-  $('prompt').textContent = ask(cat.prompt);
+  const question = ask(cat.prompt);
+  $('prompt').textContent = question;
+  $('prompt').dataset.size = question.length <= 20 ? 'l' : question.length <= 34 ? 'm' : 's'; // short questions are shown bigger
+  const turnKey = `${game.round}:${game.turn}:${game.used.length}`;
+  if (turnKey !== lastTurnKey) { lastTurnKey = turnKey; const w = $('who'); w.classList.remove('in'); void w.offsetWidth; w.classList.add('in'); } // the new name slides in
   setName($('who'), p.name);
   $('whoLives').innerHTML = lives(p.hearts, game.cfg.startHearts);
   $('whoDepth').textContent = `Depth ${metres(p.depth)}`;

@@ -77,7 +77,7 @@ const playing = (page) => page.waitForFunction(() => document.getElementById('ov
   await say(page, 'fran', false);
   await say(page, 'France', false);
   await page.waitForFunction(() => document.getElementById('who').textContent === 'Sam');
-  assert.match(await page.locator('#toast').textContent(), /Maya:.*France.*Plankton.*take a sip/);
+  assert.match(await page.locator('#toast').textContent(), /Maya said.*France.*Plankton.*take a sip/);
   await say(page, 'France', true); // late final of the same phrase must not count as Sam's
   await page.waitForTimeout(150);
   assert.equal(await who(page), 'Sam');
