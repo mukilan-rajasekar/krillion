@@ -1,7 +1,7 @@
 // Plays a whole game in a real browser with a scripted fake microphone.
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -226,8 +226,9 @@ const playing = (page) => page.waitForFunction(() => document.getElementById('ov
   await page.addInitScript(fakeMic);
   await page.goto('file://' + fileURLToPath(new URL('../public/index.html', import.meta.url)) + '?dev=fast');
   assert.equal(await page.locator('#foot').isVisible(), true, 'public build shows the footer links');
-  assert.equal(await page.locator('#adSetup').isHidden(), true, 'no ad slot without an AdSense id');
-  assert.equal(await page.locator('script[src*="googlesyndication"]').count(), 0);
+  const cfg = JSON.parse(readFileSync(new URL('../site.config.json', import.meta.url), 'utf8'));
+  assert.equal(await page.locator('#adSetup').isHidden(), !(cfg.ads.client && cfg.ads.slots.setup), 'the setup ad slot only shows once it has an ad unit');
+  assert.equal(await page.locator('script[src*="googlesyndication"]').count(), cfg.ads.client ? 1 : 0, 'the AdSense script is only there with a client id');
   assert.equal(await page.locator('meta[name="robots"]').count(), 0, 'public build is indexable');
   assert.match(await page.locator('.tag').innerText(), /sink deeper$/);
   await page.click('#catsNone'); await page.click('[data-cat="countries"]'); await page.click('[data-cat="breakfast"]');

@@ -5,8 +5,12 @@
   "vercelAnalytics": false,
   "contact": "",
   "ads": {
-    "client": "",
+    "client": "ca-pub-7503965953360113",
     "breaks": true,
-    "slots": { "setup": "", "over": "" }
-  }
+    "slots": {
+      "setup": "",
+      "over": ""
+    }
+  },
+  "indexNowKey": "9c7c15c68e4ffcc0493014db049e82f3"
 }

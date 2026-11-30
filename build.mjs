@@ -303,6 +303,7 @@ writeFileSync('public/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 ${['', ...pages.map((p) => `/${p[0]}`)].map((p) => `  <url><loc>${site.url}${p || '/'}</loc><lastmod>${stamp.slice(0, 10)}</lastmod></url>`).join('\n')}
 </urlset>
 `);
+if (site.indexNowKey) writeFileSync(`public/${site.indexNowKey}.txt`, site.indexNowKey); // lets Bing and friends be told about new pages
 if (ads) writeFileSync('public/ads.txt', `google.com, ${ads.client.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);
 writeFileSync('public/404.html', page('/404', `Page not found | ${site.name}`, 'That page sank without a trace.', '<h1>Lost at sea</h1>\n<p>That page sank without a trace. The game is still afloat.</p>'));
 for (const f of ['og.png', 'icon.png']) if (existsSync(`assets/${f}`)) copyFileSync(`assets/${f}`, `public/${f}`);
