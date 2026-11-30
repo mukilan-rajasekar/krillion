@@ -228,7 +228,7 @@ const playing = (page) => page.waitForFunction(() => document.getElementById('ov
   assert.equal(await page.locator('#foot').isVisible(), true, 'public build shows the footer links');
   const cfg = JSON.parse(readFileSync(new URL('../site.config.json', import.meta.url), 'utf8'));
   assert.equal(await page.locator('#adSetup').isHidden(), !(cfg.ads.client && cfg.ads.slots.setup), 'the setup ad slot only shows once it has an ad unit');
-  assert.equal(await page.locator('script[src*="googlesyndication"]').count(), cfg.ads.client ? 1 : 0, 'the AdSense script is only there with a client id');
+  assert.equal(await page.locator('head > script[src*="adsbygoogle.js"]').count(), cfg.ads.client ? 1 : 0, 'the AdSense script is only there with a client id');
   assert.equal(await page.locator('meta[name="robots"]').count(), 0, 'public build is indexable');
   assert.match(await page.locator('.tag').innerText(), /sink deeper$/);
   await page.click('#catsNone'); await page.click('[data-cat="countries"]'); await page.click('[data-cat="breakfast"]');
