@@ -142,7 +142,7 @@ const CHATTER = new Set(`a an the um uh er hmm i im ill its it is that thats thi
   can cant could would should will wont did didnt does doesnt do have has had was were be am are not never ever always got get gets let see look tell told hear
   about with from at by but if because when where they them their she her him his our which these those saw nope smile raw creep sign other x
   good nice fair count counts counted type typed phone listening heard
-  krillion plankton schooler rare deep cut puffer pop popped life lives depth
+  krillion drinkrillion plankton schooler rare deep cut puffer pop popped life lives depth
   bro dude lol damn nah ah ha`.split(/\s+/).filter(Boolean).flatMap((w) => [w, stem(w)]));
 
 // Everyday phrases that happen to end or start with a one-word answer ("Up",
@@ -152,7 +152,7 @@ const IDIOMS = new Set(`hurry up, drink up, shut up, give up, time up, times up,
   hold up, get up, next up, youre up, your up, im up, whos up, is up, up next, up to, up now,
   go go, lets go, let go, your go, my go, you go, i go, to go, gotta go, go on, go ahead, go again, go first, go next, go now,
   a life, one life, extra life, last life, lost life, lose life, loses life, my life, your life, for life, real life, no life, life back, life left, life lost,
-  a shot, take shot, takes shot, do shot, shot shot, another shot, hand out, hands out`.split(',').map((p) => p.trim().split(/\s+/).map(stem).join(' ')));
+  a shot, take shot, takes shot, do shot, shot shot, another shot, hand out, hands out, a drinkrillion`.split(',').map((p) => p.trim().split(/\s+/).map(stem).join(' ')));
 
 // One-word answers that are also words in nearly every sentence (the films
 // It, Us, Saw, Nope, The Thing). They only count when they are all that was

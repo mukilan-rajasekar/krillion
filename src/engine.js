@@ -2,7 +2,7 @@
 // takes the current time, so the whole game can be tested without waiting.
 
 export const DEFAULTS = { clockMs: 30000, floorMs: 8000, startHearts: 3, maxHearts: 6 };
-export const TIER_NAMES = ['', 'Plankton', 'Schooler', 'Rare', 'Deep cut', 'One in a krillion'];
+export const TIER_NAMES = ['', 'Plankton', 'Schooler', 'Rare', 'Deep cut', 'One in a drinkrillion'];
 // How far each tier sinks the player who said it, in metres.
 export const TIER_DEPTH = [0, 100, 300, 600, 850, 1000];
 // Drinking rules. Sips are only counted so the end screen can show a tally.
@@ -72,7 +72,7 @@ export function answer(s, a, at, now = at) {
   else if (a.tier === 4 && p.hearts < t.cfg.startHearts) { p.hearts++; heart = 'restored'; }
   p.answers++;
   p.depth += TIER_DEPTH[a.tier] || 0;
-  // plankton: the speaker sips. deep cut: they hand one out. krillion: everyone else drinks.
+  // plankton: the speaker sips. deep cut: they hand one out. drinkrillion: everyone else drinks.
   let drink = null;
   if (a.tier === 1) { p.sips++; drink = 'sip'; }
   else if (a.tier === 4) drink = 'give';

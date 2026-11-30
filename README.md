@@ -1,11 +1,21 @@
-# Krillion: Drinking Edition
+# Drinkrillion
 
-A fan-made drinking-game take on Krillion for a group in the same room. One
-phone sits in the middle of the table. On your turn, say an answer to the
-prompt out loud before the puffer pops; a valid answer passes the puffer on.
-Rarer answers sink you deeper, obvious ones cost you a sip.
+A fan-made party game for a group in the same room. One phone sits in the
+middle of the table. On your turn, say an answer to the prompt out loud before
+the puffer pops; a valid answer passes the puffer on. Rarer answers sink you
+deeper. Drinking rules are optional.
 
 Not affiliated with Krillion or its makers.
+
+There are two builds of the same game:
+
+- **Private** (`docs/`, GitHub Pages): no ads, hidden from search, drinking
+  rules on by default.
+- **Public** (`public/`, Vercel): ad slots, the how-to-play, prompts, about
+  and privacy pages, a sitemap, and points-only by default.
+
+`site.config.json` holds the public address, the AdSense ids and the Search
+Console verification code. Ads stay off until it has a client id.
 
 ## Rules
 
@@ -16,7 +26,7 @@ Not affiliated with Krillion or its makers.
   - **Plankton** (100m): the answer everyone thinks of. Take a sip.
   - **Schooler** (300m) and **Rare** (600m): safe.
   - **Deep cut** (850m): hand out a sip, and win back a lost life.
-  - **One in a krillion** (1,000m): everyone else drinks, and you earn an
+  - **One in a drinkrillion** (1,000m): everyone else drinks, and you earn an
     extra life.
 - Repeat an answer that was already said: sip.
 - If the puffer pops on your turn you drink 2, lose a life, and a new prompt
@@ -34,8 +44,8 @@ it counts as a Schooler) and **Pause**.
 
 ## Play it
 
-The built game is the single file `docs/index.html`. GitHub Pages serves it
-from the `/docs` folder of the `main` branch. Speech recognition needs an
+`npm run build` writes both builds. GitHub Pages serves `docs/` from the
+`main` branch and Vercel serves `public/`. Speech recognition needs an
 HTTPS page and an internet connection; it uses the browser's own speech
 recognition (Safari on iPhone, Chrome elsewhere). Where that isn't available
 the game falls back to typed answers.

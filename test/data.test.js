@@ -5,9 +5,8 @@ import { readFileSync } from 'node:fs';
 import { words, stem, buildIndex, findMatch, SOLO } from '../src/matcher.js';
 import { AnswerListener } from '../src/listener.js';
 import { CATEGORIES } from '../src/data/index.js';
+import { ask } from '../src/ask.js';
 
-const src = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
-const ask = new Function(`${src.match(/function ask\(prompt\) \{[\s\S]*?\n\}/)[0]}; return ask;`)();
 const idx = Object.fromEntries(CATEGORIES.map((c) => [c.id, buildIndex(c.answers, words(ask(c.prompt)))]));
 const total = CATEGORIES.reduce((n, c) => n + c.answers.length, 0);
 
@@ -63,7 +62,7 @@ const CHATTER = ['um', 'uh', 'er', 'hmm', 'wait', 'wait wait wait', 'hold on', '
   'oh my god', 'hurry up', 'come on', 'go', 'go go go', 'no', 'no no no', 'yes', 'yeah', 'ok', 'okay', 'ready', 'start', 'drink', 'drink up',
   'sip', 'take a sip', 'cheers', 'shot', 'shots', 'chug', 'your turn', 'my turn', 'its your turn', 'thats been said', 'already said',
   'time', 'stop', 'pause', 'undo', 'type it', 'count it', 'one', 'two', 'three', 'lol', 'bro', 'dude', 'damn', 'thats a good one',
-  'plankton', 'schooler', 'rare', 'deep cut', 'one in a krillion', 'krillion', 'puffer', 'pop', 'life', 'lives', 'everyone drinks',
+  'plankton', 'schooler', 'rare', 'deep cut', 'one in a krillion', 'one in a drinkrillion', 'krillion', 'puffer', 'pop', 'life', 'lives', 'everyone drinks',
   'hand out a sip', 'everyone else drinks', 'drinks two and loses a life', 'life back', 'plus one life', 'clean sweep', 'begin descent', 'dive again',
   'i saw it', 'what is it', 'tell us', 'nope not that', 'the thing is', 'happy holidays', 'hold on a second', 'thats mine', 'so mean', 'oh man',
   'muki', 'tashvi', 'daniel', 'mihir', 'sai', 'derek', 'jason', 'anna', 'hey siri', 'the phone', 'is it listening', 'that counts', 'thats not fair'];

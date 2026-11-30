@@ -94,7 +94,7 @@ const playing = (page) => page.waitForFunction(() => document.getElementById('ov
   await page.waitForFunction(() => document.getElementById('who').textContent === 'Alexandria');
   await say(page, 'Tuvalu'); // rarest tier: +1 heart
   await page.waitForFunction(() => document.getElementById('who').textContent === 'Maya');
-  assert.match(await page.locator('#toast').textContent(), /Tuvalu.*One in a krillion.*everyone else drinks.*\+1 life/);
+  assert.match(await page.locator('#toast').textContent(), /Tuvalu.*One in a drinkrillion.*everyone else drinks.*\+1 life/);
   await snap(page, '3-play');
   assert.equal(await usedCount(page), 3);
 
@@ -215,6 +215,45 @@ const playing = (page) => page.waitForFunction(() => document.getElementById('ov
   await say(page, 'ready');
   await playing(page);
   assert.equal(await page.locator('#micBtn').getAttribute('data-state'), 'listening');
+  await page.close();
+}
+
+// ---------- 3d. the public build: points only by default, drinking rules one tap away, no ads without an id ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.addInitScript(fakeMic);
+  await page.goto('file://' + fileURLToPath(new URL('../public/index.html', import.meta.url)) + '?dev=fast');
+  assert.equal(await page.locator('#foot').isVisible(), true, 'public build shows the footer links');
+  assert.equal(await page.locator('#adSetup').isHidden(), true, 'no ad slot without an AdSense id');
+  assert.equal(await page.locator('script[src*="googlesyndication"]').count(), 0);
+  assert.equal(await page.locator('meta[name="robots"]').count(), 0, 'public build is indexable');
+  assert.match(await page.locator('.tag').innerText(), /sink deeper$/);
+  await page.click('#catsNone'); await page.click('[data-cat="countries"]'); await page.click('[data-cat="breakfast"]');
+  await page.click('#startBtn'); await page.waitForSelector('#micHeard'); await say(page, 'ready'); await playing(page);
+  await say(page, 'France');
+  await page.waitForFunction(() => /France/.test(document.getElementById('toast').textContent));
+  assert.doesNotMatch(await page.locator('#toast').textContent(), /sip|drink/i, 'points only: no drinking calls');
+  await page.waitForFunction(() => /Pop!/.test(document.getElementById('overlay').textContent));
+  assert.match(await page.locator('#overlay').textContent(), /loses a life/);
+  assert.doesNotMatch(await page.locator('#overlay').textContent(), /drink/i);
+  await page.waitForSelector('#over:not([hidden])', { timeout: 60000 });
+  assert.doesNotMatch(await page.locator('#over').innerText(), /sip|drink/i, 'points only: no sip tally');
+  await page.click('#changeBtn');
+  await page.click('[data-opt="drinking"] [data-val="true"]');
+  assert.match(await page.locator('.tag').innerText(), /obvious ones drink$/);
+  await page.click('#startBtn'); await page.waitForSelector('#micHeard'); await say(page, 'ready'); await playing(page);
+  await say(page, 'France');
+  await page.waitForFunction(() => /take a sip/.test(document.getElementById('toast').textContent));
+  await ctx.close();
+}
+// the private build is hidden from search and has no public chrome
+{
+  const page = await open('?dev=fast');
+  assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex, nofollow');
+  assert.equal(await page.locator('#foot').isHidden(), true);
+  assert.match(await page.locator('.tag').innerText(), /obvious ones drink$/, 'private build starts with drinking rules on');
   await page.close();
 }
 

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14407a">
+<title>How to play Drinkrillion: rules, tiers and drinking rules</title>
+<link rel="canonical" href="https://drinkrillion.vercel.app/how-to-play">
+<meta name="description" content="The full rules for Drinkrillion: how a round works, the five rarity tiers, the optional drinking rules, the host buttons and tips for your first game.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Drinkrillion">
+<meta property="og:title" content="How to play Drinkrillion: rules, tiers and drinking rules">
+<meta property="og:description" content="The full rules for Drinkrillion: how a round works, the five rarity tiers, the optional drinking rules, the host buttons and tips for your first game.">
+<meta property="og:url" content="https://drinkrillion.vercel.app/how-to-play">
+<meta property="og:image" content="https://drinkrillion.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Drinkrillion is free to play in your browser. There is nothing to download and no account to make."}},{"@type":"Question","name":"How many people can play?","acceptedAnswer":{"@type":"Answer","text":"One to ten on a single phone. Three to six is the sweet spot: enough people to make the puffer dangerous, few enough that your turn comes around quickly."}},{"@type":"Question","name":"Do we need more than one phone?","acceptedAnswer":{"@type":"Answer","text":"No. One phone sits in the middle of the table and listens to everybody. Type the names in the order you are sitting and the game works out whose turn it is."}},{"@type":"Question","name":"Does it work on iPhone?","acceptedAnswer":{"@type":"Answer","text":"Yes, in Safari. Tap Begin descent, then allow the microphone when Safari asks. It also works in Chrome on Android and on a laptop. If a browser cannot listen for speech, the game switches to typed answers by itself."}},{"@type":"Question","name":"What if the phone mishears an answer?","acceptedAnswer":{"@type":"Answer","text":"The host buttons are there for that. Type it lets you enter the answer by hand, Count it accepts a fair answer that is not on the list, and Undo takes back the last answer or the last pop."}},{"@type":"Question","name":"Do we have to drink?","acceptedAnswer":{"@type":"Answer","text":"No. Drinking rules are a switch on the setup screen. With Points only, the same game is played for lives and depth, with no drinks involved."}},{"@type":"Question","name":"How is rarity decided?","acceptedAnswer":{"@type":"Answer","text":"Every prompt has a list of accepted answers ordered from the ones most people say first down to the ones almost nobody says. The top of the list is Plankton and the last few are One in a drinkrillion. The order is an editorial judgement, not a measurement of what players say."}},{"@type":"Question","name":"Can I play alone?","acceptedAnswer":{"@type":"Answer","text":"Yes. With one player the game becomes a survival run: see how many rounds you last and how deep you get."}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Silkscreen:wght@400;700&display=swap">
+<style>:root{--navy:#0a1428;--abyss:#04070f;--line:#5fd8ff;--pink:#ff5d7a;--ink:#eaf6ff;--dim:#9dbbd8;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--abyss)}
+body{margin:0;background:linear-gradient(180deg,#14407a 0,#0d2348 22rem,var(--navy) 46rem,var(--abyss) 100%);color:var(--ink);font:400 21px/1.35 "Jersey 15",ui-monospace,Menlo,monospace;-webkit-text-size-adjust:100%;font-synthesis:none}
+main,header.top,footer{max-width:42rem;margin-inline:auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem 1.2rem;padding-block:1.2rem .6rem}
+.brand{font:700 1.15rem/1 "Silkscreen",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--pink);text-decoration:none;text-shadow:2px 2px 0 #fff,-2px -1px 0 #6fe3ff}
+nav a,footer a{color:var(--line);font:400 .72rem/1 "Silkscreen",monospace;letter-spacing:.1em;text-transform:uppercase;text-underline-offset:4px;margin-right:1rem;display:inline-block;padding:.5rem 0}
+h1{font:700 clamp(1.5rem,6vw,2.3rem)/1.1 "Silkscreen",monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--line);text-shadow:3px 3px 0 #050912;margin:1.2rem 0 .8rem}
+h2{font:700 1rem/1.2 "Silkscreen",monospace;letter-spacing:.12em;text-transform:uppercase;margin:2rem 0 .5rem;padding-bottom:.4rem;border-bottom:3px solid rgba(95,216,255,.35)}
+h3{font-size:1.25rem;margin:1.2rem 0 .2rem;font-weight:400;color:#fff}
+p,li{max-width:36rem}p{margin:.6rem 0}ul,ol{padding-left:1.3rem;margin:.6rem 0}li{margin:.35rem 0}
+a{color:var(--line)}strong,b{font-weight:400;color:#fff}.dim,small{color:var(--dim)}
+.t1{color:#a9c4b4}.t2{color:#7fd1ff}.t3{color:#c9b0ff}.t4{color:#ffa24d}.t5{color:#ffd84d}
+.cta{display:inline-block;margin:1.2rem 0;padding:.9rem 1.4rem;background:var(--line);color:var(--navy);font:700 1rem/1 "Silkscreen",monospace;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;box-shadow:0 0 0 3px #050912}
+table{border-collapse:collapse;width:100%;max-width:36rem;margin:.8rem 0}th,td{text-align:left;padding:.4rem .6rem .4rem 0;border-bottom:2px solid rgba(95,216,255,.16);vertical-align:top}th{color:var(--dim);font-weight:400}
+.plist{list-style:none;padding:0}.plist li{padding:.45rem 0;border-bottom:2px solid rgba(95,216,255,.16);max-width:none}.plist small{display:block}
+.ad{margin:1.4rem 0;min-height:100px;text-align:center}.ad span{display:block;font-size:.8rem;color:var(--dim);opacity:.7}
+footer{padding-block:2.4rem 3rem;color:var(--dim);font-size:.95rem}footer p{margin:.3rem 0}</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="/">Drinkrillion</a><nav><a href="/">Play</a><a href="/how-to-play">How to play</a><a href="/prompts">Prompts</a><a href="/about">About</a><a href="/privacy">Privacy</a></nav></header>
+<main>
+<h1>How to play Drinkrillion</h1>
+<p>Drinkrillion is a trivia party game for a group in the same room. One phone sits in the middle of the table and listens. On your turn you say an answer to the prompt out loud before the puffer pops. A good answer passes the puffer to the next player. The less obvious your answer, the deeper you sink, and depth is what wins bragging rights at the end.</p>
+
+<h2>Set up</h2>
+<ol>
+<li>Open the game on one phone and put it where everybody can be heard.</li>
+<li>Type the players' names in the order you are sitting.</li>
+<li>Pick the prompts you want. They come in groups such as Drinks, Food, Screen and music, and Sports. Tap a group's name to turn the whole group on or off.</li>
+<li>Choose <strong>Points only</strong> or <strong>Drinking rules</strong>.</li>
+<li>Tap <strong>Begin descent</strong> and allow the microphone. The game asks you to say "ready" so it knows it can hear the table.</li>
+</ol>
+
+<h2>A round</h2>
+<p>Each round shows one prompt, for example <strong>Name a cocktail</strong>, and starts a 30 second fuse. The player whose name fills the screen answers out loud. If the answer is on the list and has not been said yet, the puffer passes to the next player with whatever time was left on the fuse, but never less than 8 seconds. The round keeps going around the table until the fuse runs out on somebody.</p>
+<p>When the puffer pops, that player loses a life and a new prompt begins. Lose all your lives and you are out. The last player afloat wins.</p>
+
+<h2>The five tiers</h2>
+<p>Every accepted answer belongs to a tier, from the answer everyone thinks of to the one almost nobody says. Each tier sinks you a set depth.</p>
+<table>
+<tr><th>Tier</th><th>Depth</th><th>What it means</th></tr>
+<tr><td><b class="t1">Plankton</b></td><td>100m</td><td>The obvious answer. Paris for a capital city.</td></tr>
+<tr><td><b class="t2">Schooler</b></td><td>300m</td><td>Respectable, but plenty of people would say it.</td></tr>
+<tr><td><b class="t3">Rare</b></td><td>600m</td><td>A good one. The table nods.</td></tr>
+<tr><td><b class="t4">Deep cut</b></td><td>850m</td><td>Wins back a life you lost.</td></tr>
+<tr><td><b class="t5">One in a drinkrillion</b></td><td>1,000m</td><td>Almost nobody says it. Earns an extra life.</td></tr>
+</table>
+
+<h2>Drinking rules (optional)</h2>
+<p>Switch on Drinking rules and the tiers come with drinks attached. Any drink works, water included, and anyone can skip a sip.</p>
+<ul>
+<li><b class="t1">Plankton</b>: you take a sip for being obvious.</li>
+<li><b class="t4">Deep cut</b>: you hand a sip to somebody else.</li>
+<li><b class="t5">One in a drinkrillion</b>: everyone else drinks.</li>
+<li>Repeat an answer that has been said: sip.</li>
+<li>The puffer pops on you: drink 2 and lose a life.</li>
+<li>Out of lives: finish your drink.</li>
+</ul>
+<p class="dim">Drinking rules are meant for people of legal drinking age. Pace yourselves.</p>
+
+<h2>Host buttons</h2>
+<ul>
+<li><strong>Undo</strong> takes back the last answer or the last pop, and pauses the game on the restored turn.</li>
+<li><strong>Type it</strong> stops the fuse while you type an answer the microphone keeps mishearing.</li>
+<li><strong>Count it</strong> appears when the game hears something that is not on the list. If the table agrees it is a fair answer, tap it and it counts as a Schooler.</li>
+<li><strong>Pause</strong> freezes everything. The game also pauses by itself if the microphone stops or the screen is hidden.</li>
+</ul>
+
+<h2>Tips</h2>
+<ul>
+<li>Say only the answer. The game ignores table talk, but a clean answer is caught fastest.</li>
+<li>The obvious answers go first, so the later you are in a round the deeper you have to dig.</li>
+<li>If every answer on a list gets said, that is a clean sweep and nobody loses a life.</li>
+<li>Shorter fuses (20 seconds) suit small groups. Longer ones (45 seconds) are kinder to big tables.</li>
+<li>On iPhone, game sounds can interrupt the microphone, so they start switched off.</li>
+</ul>
+
+<h2>Questions</h2>
+<h3>Is it free?</h3>
+<p>Yes. Drinkrillion is free to play in your browser. There is nothing to download and no account to make.</p>
+<h3>How many people can play?</h3>
+<p>One to ten on a single phone. Three to six is the sweet spot: enough people to make the puffer dangerous, few enough that your turn comes around quickly.</p>
+<h3>Do we need more than one phone?</h3>
+<p>No. One phone sits in the middle of the table and listens to everybody. Type the names in the order you are sitting and the game works out whose turn it is.</p>
+<h3>Does it work on iPhone?</h3>
+<p>Yes, in Safari. Tap Begin descent, then allow the microphone when Safari asks. It also works in Chrome on Android and on a laptop. If a browser cannot listen for speech, the game switches to typed answers by itself.</p>
+<h3>What if the phone mishears an answer?</h3>
+<p>The host buttons are there for that. Type it lets you enter the answer by hand, Count it accepts a fair answer that is not on the list, and Undo takes back the last answer or the last pop.</p>
+<h3>Do we have to drink?</h3>
+<p>No. Drinking rules are a switch on the setup screen. With Points only, the same game is played for lives and depth, with no drinks involved.</p>
+<h3>How is rarity decided?</h3>
+<p>Every prompt has a list of accepted answers ordered from the ones most people say first down to the ones almost nobody says. The top of the list is Plankton and the last few are One in a drinkrillion. The order is an editorial judgement, not a measurement of what players say.</p>
+<h3>Can I play alone?</h3>
+<p>Yes. With one player the game becomes a survival run: see how many rounds you last and how deep you get.</p>
+
+<a class="cta" href="/">Play now</a>
+</main>
+<footer>
+<p><a href="/">Play</a><a href="/how-to-play">How to play</a><a href="/prompts">Prompts</a><a href="/about">About</a><a href="/privacy">Privacy</a></p>
+<p>Drinkrillion is a fan-made party game. It is not affiliated with Krillion or its makers.</p>
+<p>Drinking rules are optional and meant for people of legal drinking age. Know your limits, and never drink and drive.</p>
+</footer>
+</body>
+</html>

@@ -5,6 +5,7 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { CATEGORIES } from '../src/data/index.js';
+import { ask } from '../src/ask.js';
 
 const PORT = Number(process.env.PORT || 8777);
 const game = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8');
@@ -133,7 +134,7 @@ const driver = async (CATS) => {
     say('peru chile oh what um bolivia', true); await skip(200); // the phrase finally ends; nothing in it may count twice
     expect(used() === 4 && $('who').textContent === 'Ann', 'the final copy of an old phrase counted again');
     say('Tuvalu'); await skip(100);
-    expect(/Tuvalu.*One in a krillion.*everyone else drinks.*\+1 life/.test($('toast').textContent), `krillion toast reads "${$('toast').textContent}"`);
+    expect(/Tuvalu.*One in a drinkrillion.*everyone else drinks.*\+1 life/.test($('toast').textContent), `krillion toast reads "${$('toast').textContent}"`);
     say('Tuvalu'); await skip(100);
     expect(/Already said/.test($('toast').textContent), 'a repeat was not caught');
     say('Wakanda'); await skip(100); must('[data-act="countIt"]'); await skip(100);
@@ -250,11 +251,11 @@ const driver = async (CATS) => {
 };
 
 const CATS = Object.fromEntries(CATEGORIES.map((c) => [c.id, { names: c.answers.map((a) => a.name) }]));
-const harness = (asks) => `<!doctype html><meta charset="utf-8"><title>Krillion stress test (running)</title>
+const harness = (asks) => `<!doctype html><meta charset="utf-8"><title>Drinkrillion stress test (running)</title>
 <body style="margin:0;background:#111;color:#ddd;font:13px/1.4 ui-monospace,Menlo,monospace">
 <div style="display:flex;gap:16px;align-items:flex-start;padding:12px">
 <iframe id="f" style="border:1px solid #444;background:#000;flex:none" allow="microphone"></iframe>
-<pre id="log" style="white-space:pre-wrap;margin:0">Krillion: Drinking Edition, in-page stress test\n</pre></div>
+<pre id="log" style="white-space:pre-wrap;margin:0">Drinkrillion, in-page stress test\n</pre></div>
 <script>
 const CATS = ${JSON.stringify(CATS)};
 const asks = ${JSON.stringify(asks)};
@@ -264,8 +265,6 @@ CATS.nba = Object.assign(CATS.nba.names.slice(), CATS.nba);
 </script>`;
 
 // the wording of each prompt as the game shows it
-const src = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
-const ask = new Function(`${src.match(/function ask\(prompt\) \{[\s\S]*?\n\}/)[0]}; return ask;`)();
 const asks = Object.fromEntries(CATEGORIES.map((c) => [c.id, ask(c.prompt)]));
 
 let done;

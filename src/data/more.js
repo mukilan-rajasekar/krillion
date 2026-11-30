@@ -296,7 +296,7 @@ Categories
 Fuzzy duck
 Ibble dibble
 Pub golf
-Krillion drinking edition
+Drinkrillion
 `;
 
 export const barThings = `

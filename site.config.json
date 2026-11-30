@@ -1,0 +1,12 @@
+{
+  "name": "Drinkrillion",
+  "url": "https://drinkrillion.vercel.app",
+  "googleSiteVerification": "",
+  "vercelAnalytics": false,
+  "contact": "",
+  "ads": {
+    "client": "",
+    "breaks": true,
+    "slots": { "setup": "", "over": "" }
+  }
+}

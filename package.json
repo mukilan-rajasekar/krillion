@@ -1,9 +1,9 @@
 {
-  "name": "krillion-drinking-edition",
-  "version": "0.2.0",
+  "name": "drinkrillion",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "Krillion: Drinking Edition. A fan-made, voice-driven pass-the-puffer trivia drinking game. One device, everyone answers out loud.",
+  "description": "Drinkrillion. A fan-made, voice-driven pass-the-puffer trivia party game with optional drinking rules. One device, everyone answers out loud.",
   "scripts": {
     "test": "node --test test/*.test.js",
     "build": "node build.mjs",

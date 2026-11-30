@@ -4,6 +4,8 @@ import { AnswerListener } from './listener.js';
 import { createSpeech } from './speech.js';
 import { createSound } from './sound.js';
 import { CATEGORIES, GROUPS } from './data/index.js';
+import { PUFFER } from './puffer.js';
+import { ask } from './ask.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -12,33 +14,7 @@ const titleCase = (s) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const metres = (n) => `${n.toLocaleString('en-US')}m`;
 
-/** "Breakfast food" -> "Name a breakfast food". */
-function ask(prompt) {
-  if (/^something\b/i.test(prompt)) return `Name ${prompt[0].toLowerCase()}${prompt.slice(1)}`;
-  const first = prompt.split(' ')[0];
-  // all-caps words and names keep their capital: "a US state", "a Disney villain"
-  const acronym = (first.length > 1 && first === first.toUpperCase()) || /^(Indian|Thanksgiving|Harry|Marvel|Taylor|Disney|Mario|Christmas|Greek|Olympic)$/.test(first);
-  const an = /^(NBA|NFL|MLB)\b/.test(prompt) || (!/^US\b/.test(prompt) && /^[aeiou]/i.test(prompt));
-  return `Name ${an ? 'an' : 'a'} ${acronym ? prompt : prompt[0].toLowerCase() + prompt.slice(1)}`;
-}
 
-// The puffer, as pixels. One character per pixel, facing right.
-const PUFFER_ROWS = [
-  '....S...S...S...',
-  '.....YYYYYYY....',
-  '.S.YYYYOYYYYY.S.',
-  '...YYOYYYYYYYY..',
-  'O.YYYYYYYOYWKY..',
-  'OOYYYYYYYYYWKYY.',
-  'OOYYOYYYYYYYYYPP',
-  'O.YYYYWWWWWWYYPP',
-  '...YWWWWWWWWWY..',
-  '.S.WWWWWWWWWW.S.',
-  '.....WWWWWWW....',
-  '....S...S...S...',
-];
-const PUFFER_INK = { Y: '#f6c945', O: '#d98a1e', W: '#fff1c2', K: '#0a1428', S: '#ffffff', P: '#ff8fa3' };
-const PUFFER = `<svg viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">${PUFFER_ROWS.map((row, y) => [...row].map((c, x) => (PUFFER_INK[c] ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${PUFFER_INK[c]}"/>` : '')).join('')).join('')}</svg>`;
 for (const el of document.querySelectorAll('.puffer')) el.innerHTML = PUFFER;
 
 // "?dev=fast" shortens every timer so the whole game can be tested in seconds.
@@ -53,10 +29,16 @@ const MAX_PLAYERS = 10;
 const COLORS = ['#ffd84d', '#7fd1ff', '#ff9ec0', '#8ce0a0', '#ffa24d', '#c3a6ff', '#5fe0d0', '#ff8573', '#d3e65c', '#e9e2d5'];
 const colorOf = (i) => COLORS[i % COLORS.length];
 
+// ---------- which build this is ----------
+// The public build carries ads and info pages; the private one has neither.
+const PUBLIC_BUILD = typeof PUBLIC !== 'undefined' && PUBLIC === true;
+const SITE_INFO = typeof SITE !== 'undefined' ? SITE : { url: '', ads: null };
+const ADS = PUBLIC_BUILD && SITE_INFO.ads && SITE_INFO.ads.client ? SITE_INFO.ads : null;
+
 // ---------- saved preferences (this device only) ----------
 const STORE = 'krillion-drinking.v1';
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const prefs = { names: ['', ''], clock: 30, lives: 3, sound: !isIOS, continuous: true, off: [] };
+const prefs = { names: ['', ''], clock: 30, lives: 3, sound: !isIOS, continuous: true, off: [], drinking: !PUBLIC_BUILD };
 // Saved settings are only trusted as far as they make sense: anything odd
 // (an older version, a half-written save) falls back to the default.
 try {
@@ -69,6 +51,7 @@ if (![20, 30, 45].includes(prefs.clock)) prefs.clock = 30;
 if (![2, 3, 5].includes(prefs.lives)) prefs.lives = 3;
 if (typeof prefs.sound !== 'boolean') prefs.sound = !isIOS;
 if (typeof prefs.continuous !== 'boolean') prefs.continuous = true;
+if (typeof prefs.drinking !== 'boolean') prefs.drinking = !PUBLIC_BUILD;
 if (!Array.isArray(prefs.off)) prefs.off = [];
 prefs.off = [...new Set(prefs.off)].filter((id) => CATEGORIES.some((c) => c.id === id));
 if (prefs.off.length >= CATEGORIES.length) prefs.off = [];
@@ -155,8 +138,41 @@ function renderOptions() {
     for (const b of seg.children) b.setAttribute('aria-pressed', String(b.dataset.val === cur));
   }
 }
+/** Points only, or drinking rules: the wording everywhere follows this switch. */
+function applyMode() {
+  $('app').classList.toggle('no-drink', !prefs.drinking);
+}
+function fillAd(id, slot) {
+  const el = $(id);
+  if (!ADS || !ADS.slots || !ADS.slots[slot] || el.dataset.filled) return;
+  el.dataset.filled = '1';
+  el.hidden = false;
+  el.innerHTML = `<span class="ad-label">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(ADS.client)}" data-ad-slot="${esc(ADS.slots[slot])}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+  try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch { /* blocked or not loaded */ }
+}
+/** An ad between rounds, at most every third round. The game waits while one shows. */
+function adBreak() {
+  if (!ADS || !ADS.breaks || typeof window.adBreak !== 'function' || !game || game.round % 3 !== 0) return;
+  try {
+    window.adBreak({ type: 'next', name: 'between-rounds', beforeAd: () => setPaused(true, 'Ad break. The game picks up right after.'), afterAd: () => setPaused(false) });
+  } catch { /* no ad, no break */ }
+}
+async function share() {
+  const url = SITE_INFO.url || location.href.split('?')[0];
+  const data = { title: 'Drinkrillion', text: 'One phone, everyone answers out loud. Rare answers sink deeper.', url };
+  try {
+    if (navigator.share) { await navigator.share(data); return; }
+    await navigator.clipboard.writeText(url);
+    for (const b of document.querySelectorAll('[data-act="share"]')) { const was = b.textContent; b.textContent = 'Link copied'; setTimeout(() => { b.textContent = was; }, 1800); }
+  } catch { /* cancelled */ }
+}
+
 function renderSetup() {
   seat('');
+  applyMode();
+  $('foot').hidden = !PUBLIC_BUILD;
+  $('shareBtn').hidden = !SITE_INFO.url;
+  fillAd('adSetup', 'setup');
   renderPlayers();
   renderCats();
   renderOptions();
@@ -204,13 +220,14 @@ $('cats').addEventListener('click', (e) => {
 });
 $('catsAll').addEventListener('click', () => { prefs.off = []; save(); renderCats(); });
 $('catsNone').addEventListener('click', () => { prefs.off = CATEGORIES.slice(1).map((c) => c.id); save(); renderCats(); });
-$('options').addEventListener('click', (e) => {
+$('setup').addEventListener('click', (e) => {
   const b = e.target.closest('.seg button');
   if (!b) return;
   const opt = b.parentElement.dataset.opt;
   prefs[opt] = b.dataset.val === 'true' ? true : b.dataset.val === 'false' ? false : Number(b.dataset.val);
   save();
   renderOptions();
+  applyMode();
 });
 $('startBtn').addEventListener('click', start);
 
@@ -350,13 +367,13 @@ function commit(ans, at, t, key = null) {
   listener.miss = null;
   sound.good(ans.tier);
   const extra = res.heart === 'bonus' ? '<b>+1 life</b>' : res.heart === 'restored' ? '<b>life back</b>' : '';
-  const call = { sip: 'take a sip', give: 'hand out a sip', all: 'everyone else drinks' }[res.drink];
+  const call = prefs.drinking ? { sip: 'take a sip', give: 'hand out a sip', all: 'everyone else drinks' }[res.drink] : '';
   toast(`<span>${esc(before.players[res.by].name)}:</span><b>${esc(ans.label)}</b><span class="rar t${ans.tier}">${TIER_NAMES[ans.tier]} · ${metres(TIER_DEPTH[ans.tier])}</span>${call ? `<b class="call">${call}</b>` : ''}${extra}`, ans.tier >= 4 ? 4500 : 2800);
   lastSecond = null;
   renderPlay();
   if (game.phase === 'cleared') {
     phaseEnds = t + OUT_MS;
-    overlay(`<div class="card"><p class="kicker">Round ${game.round}</p><h2 class="card-title">Clean sweep</h2><p class="line">Every answer said. Nobody loses a life. Cheers, everybody drinks.</p></div>`);
+    overlay(`<div class="card"><p class="kicker">Round ${game.round}</p><h2 class="card-title">Clean sweep</h2><p class="line">Every answer said. Nobody loses a life.${prefs.drinking ? ' Cheers, everybody drinks.' : ''}</p></div>`);
   }
   return true;
 }
@@ -366,7 +383,7 @@ function decide(d, t) {
   if (game.used.some((u) => u.id === a.id)) {
     // The tail end of an answer we just accepted is not a repeat.
     const echo = lastAccept && lastAccept.id === a.id && lastAccept.key === d.key && t - lastAccept.t < 2500;
-    if (!echo) { sound.bad(); toast(`Already said: <b>${esc(a.name)}</b><b class="call">sip</b>`, 2600); }
+    if (!echo) { sound.bad(); toast(`Already said: <b>${esc(a.name)}</b>${prefs.drinking ? '<b class="call">sip</b>' : ''}`, 2600); }
     listener.consume(d, t);
     return;
   }
@@ -389,7 +406,7 @@ function timeUp(t) {
   overlay(`<div class="card">
     <span class="puffer big">${PUFFER}</span>
     <h2 class="card-title">Pop!</h2>
-    <p class="line"><span class="chip" style="background:${colorOf(i)}">${esc(p.name)}</span> ${p.out ? 'is out. Finish your drink.' : `drinks ${POP_SIPS} and loses a life`}</p>
+    <p class="line"><span class="chip" style="background:${colorOf(i)}">${esc(p.name)}</span> ${p.out ? (prefs.drinking ? 'is out. Finish your drink.' : 'is out') : prefs.drinking ? `drinks ${POP_SIPS} and loses a life` : 'loses a life'}</p>
     <div class="lives big">${lives(p.hearts, game.cfg.startHearts)}</div>
   </div>`, 'dark');
 }
@@ -406,7 +423,7 @@ function tick() {
     return;
   }
   if (game.phase === 'popped' || game.phase === 'cleared') {
-    if (t >= phaseEnds) { game = nextRound(game); enterIntro(t); }
+    if (t >= phaseEnds) { game = nextRound(game); enterIntro(t); adBreak(); }
     return;
   }
   if (game.phase === 'over') {
@@ -589,7 +606,7 @@ function submitTyped() {
   }
   const a = cat.answers[m.id];
   const r = commit({ id: a.id, label: a.name, tier: a.tier }, t, t);
-  if (r === 'duplicate') { sound.bad(); typeNote(`<span>${esc(a.name)} has already been said. Sip.</span>`); }
+  if (r === 'duplicate') { sound.bad(); typeNote(`<span>${esc(a.name)} has already been said.${prefs.drinking ? ' Sip.' : ''}</span>`); }
   finishTyped(r);
 }
 function countCustom(text) {
@@ -624,6 +641,7 @@ document.addEventListener('click', (e) => {
   else if (act === 'cancelStart') { speech.stop(); goSetup(); }
   else if (act === 'countIt' && listener.miss) countCustom(listener.miss.text);
   else if (act === 'countTyped') countCustom($('typeInput').value);
+  else if (act === 'share') share();
 });
 
 function renderDiag() {
@@ -653,16 +671,17 @@ function showOver() {
   $('overLead').textContent = w ? 'Last one afloat' : 'Game over';
   setName($('overName'), w ? w.name : plural(game.players[0].answers, 'answer'));
   $('overLine').textContent = w
-    ? `Won after ${plural(game.round, 'round')}. Everyone else drinks.`
+    ? `Won after ${plural(game.round, 'round')}.${prefs.drinking ? ' Everyone else drinks.' : ''}`
     : `${game.players[0].name} lasted ${plural(game.round, 'round')}.`;
   const order = game.players.map((p, i) => ({ p, i })).sort((a, b) => (b.i === game.winner) - (a.i === game.winner) || b.p.depth - a.p.depth);
   $('standings').innerHTML = order.map(({ p }) => `
     <li>
       <b>${esc(p.name)}</b>
       <span>${p.out || solo ? 'out' : `<span class="lives">${lives(p.hearts)}</span>`}</span>
-      <span class="meta">${metres(p.depth)} deep, ${plural(p.answers, 'answer')}, ${plural(p.sips, 'sip')}${p.best ? `, rarest: <b>${esc(p.best.label)}</b> (${TIER_NAMES[p.best.tier].toLowerCase()})` : ''}</span>
+      <span class="meta">${metres(p.depth)} deep, ${plural(p.answers, 'answer')}${prefs.drinking ? `, ${plural(p.sips, 'sip')}` : ''}${p.best ? `, rarest: <b>${esc(p.best.label)}</b> (${TIER_NAMES[p.best.tier].toLowerCase()})` : ''}</span>
     </li>`).join('');
   show('over');
+  fillAd('adOver', 'over');
 }
 
 function goSetup() {

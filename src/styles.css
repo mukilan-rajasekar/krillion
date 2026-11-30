@@ -64,6 +64,18 @@ button { cursor: pointer; touch-action: manipulation; }
 .fine { font-size: 1rem; color: var(--dim); opacity: 0.8; }
 .t1 { color: #a9c4b4; } .t2 { color: #7fd1ff; } .t3 { color: #c9b0ff; } .t4 { color: #ffa24d; } .t5 { color: #ffd84d; }
 
+/* points only, or drinking rules */
+#app.no-drink [data-drink] { display: none !important; }
+#app:not(.no-drink) [data-nodrink] { display: none !important; }
+.opt.mode { margin-top: 0.4rem; padding-block: 0.2rem; font-family: var(--display); font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.opt.mode .seg button { font-family: var(--font); font-size: 1.15rem; letter-spacing: 0; text-transform: none; }
+
+/* public build only: ad slots and the footer links */
+.ad { margin-block: 0.6rem; min-height: 100px; text-align: center; overflow: hidden; }
+.ad-label { display: block; font-size: 0.8rem; color: var(--dim); opacity: 0.7; margin-bottom: 0.2rem; }
+.foot { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; align-items: center; margin-top: 0.4rem; }
+.foot a, .foot .link { color: var(--line); font-family: var(--display); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; padding: 0.6rem 0; min-height: 0; }
+
 /* the puffer, drawn as pixels by app.js */
 .puffer { display: inline-block; width: 48px; aspect-ratio: 16 / 12; flex: none; }
 .puffer svg { display: block; width: 100%; height: 100%; }
@@ -100,8 +112,8 @@ h1 { position: relative; z-index: 1; }
 .logo {
   display: block;
   font-family: var(--display); font-weight: 700; text-transform: uppercase; line-height: 1;
-  font-size: clamp(2.3rem, 13cqi, 4.6rem);
-  letter-spacing: 0.06em; margin-right: -0.06em;
+  font-size: clamp(1.5rem, 8.3cqi, 3.3rem);
+  letter-spacing: 0.05em; margin-right: -0.05em;
   color: var(--pink);
   text-shadow: 3px 3px 0 #fff, -3px -2px 0 #6fe3ff;
 }

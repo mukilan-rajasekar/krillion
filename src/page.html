@@ -6,8 +6,8 @@
         <div class="sun" aria-hidden="true"></div>
         <div class="cloud c1" aria-hidden="true"></div>
         <div class="cloud c2" aria-hidden="true"></div>
-        <h1><span class="logo">Krillion</span> <span class="sub">Drinking Edition</span></h1>
-        <p class="tag">one phone · say it out loud · rare answers sink deeper · obvious ones drink</p>
+        <h1><span class="logo">Drinkrillion</span> <span class="sub">Pass the puffer</span></h1>
+        <p class="tag">one phone · say it out loud · rare answers sink deeper<span data-drink> · obvious ones drink</span></p>
       </div>
       <div class="sea" aria-hidden="true"><span class="puffer"></span></div>
     </header>
@@ -17,16 +17,24 @@
         <summary>How to play</summary>
         <ul class="rules">
           <li>Phone in the middle of the table. On your turn, say an answer before the puffer pops. A good answer passes the puffer on with whatever time was left.</li>
-          <li><b class="t1">Plankton</b> The answer everyone thinks of. Take a sip.</li>
+          <li><b class="t1">Plankton</b> The answer everyone thinks of.<span data-drink> Take a sip.</span></li>
           <li><b class="t2">Schooler</b> and <b class="t3">Rare</b> Safe. You just sink deeper.</li>
-          <li><b class="t4">Deep cut</b> Hand out a sip, and win back a lost life.</li>
-          <li><b class="t5">One in a krillion</b> Everyone else drinks. You get an extra life.</li>
-          <li><b>Repeat an answer</b> Sip.</li>
-          <li><b>Puffer pops on you</b> Drink 2 and lose a life.</li>
-          <li><b>Out of lives</b> Finish your drink. Last one afloat wins.</li>
+          <li><b class="t4">Deep cut</b> <span data-drink>Hand out a sip, and win</span><span data-nodrink>Win</span> back a lost life.</li>
+          <li><b class="t5">One in a drinkrillion</b> <span data-drink>Everyone else drinks. </span>You get an extra life.</li>
+          <li data-drink><b>Repeat an answer</b> Sip.</li>
+          <li><b>Puffer pops on you</b> <span data-drink>Drink 2 and lose</span><span data-nodrink>You lose</span> a life.</li>
+          <li><b>Out of lives</b> <span data-drink>Finish your drink. </span><span data-nodrink>You're out. </span>Last one afloat wins.</li>
+          <li data-nodrink><b>Depth</b> Every answer sinks you deeper. The end screen ranks the table by depth.</li>
         </ul>
-        <p class="small">Any drink works. Skip a sip whenever you want.</p>
+        <p class="small" data-drink>Drinking rules are optional and for people of legal drinking age. Any drink works, water included. Skip a sip whenever you want.</p>
       </details>
+
+      <div class="opt mode">
+        <span id="lblDrink">Play with</span>
+        <div class="seg" role="group" aria-labelledby="lblDrink" data-opt="drinking">
+          <button type="button" data-val="false">Points only</button><button type="button" data-val="true">Drinking rules</button>
+        </div>
+      </div>
 
       <h2>Who's diving <span class="note">in the order you're sitting</span></h2>
       <ol id="players" class="players"></ol>
@@ -67,6 +75,12 @@
         <p class="small">If the mic keeps cutting out, switch the listening setting. On iPhone, sounds can interrupt the mic, so they start off.</p>
       </details>
 
+      <div class="ad" id="adSetup" hidden></div>
+
+      <nav class="foot" id="foot" hidden>
+        <a href="/how-to-play">How to play</a><a href="/prompts">All prompts</a><a href="/about">About</a><a href="/privacy">Privacy</a>
+        <button type="button" class="link" data-act="share">Share</button>
+      </nav>
       <p class="fine">Fan-made party game. Not affiliated with Krillion or its makers.</p>
 
       <div class="startbar">
@@ -124,6 +138,8 @@
     <ol id="standings" class="standings"></ol>
     <button type="button" id="againBtn" class="btn fill big">Dive again</button>
     <button type="button" id="changeBtn" class="btn">Change players</button>
+    <button type="button" id="shareBtn" class="btn" data-act="share">Share the game</button>
+    <div class="ad" id="adOver" hidden></div>
   </section>
 
   <div class="overlay" id="overlay" hidden></div>
